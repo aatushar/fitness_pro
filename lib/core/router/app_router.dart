@@ -8,6 +8,7 @@ import '../../presentation/blocs/admin/admin_gyms_cubit.dart';
 import '../../presentation/blocs/admin/admin_users_cubit.dart';
 import '../../presentation/blocs/admin/gym_options_cubit.dart';
 import '../../presentation/blocs/account/account_cubit.dart';
+import '../../presentation/blocs/billing/billing_cubit.dart';
 import '../../presentation/blocs/current_user/current_user_cubit.dart';
 import '../../presentation/blocs/notifications/notifications_cubit.dart';
 import '../../presentation/blocs/profile/profile_bloc.dart';
@@ -20,6 +21,7 @@ import '../../presentation/pages/admin/admin_gyms_page.dart';
 import '../../presentation/pages/admin/managed_users_page.dart';
 import '../../presentation/pages/auth/signin_page.dart';
 import '../../presentation/pages/auth/signup_page.dart';
+import '../../presentation/pages/billing/pay_bill_page.dart';
 import '../../presentation/pages/dashboard/dashboard_page.dart';
 import '../../presentation/pages/member/member_dashboard_page.dart';
 import '../../presentation/pages/notifications/notifications_page.dart';
@@ -179,6 +181,13 @@ class AppRouter {
         builder: (_, __) => BlocProvider(
           create: (_) => sl<MemberFeesCubit>()..load(),
           child: const MemberSubscriptionsPage(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.payBill,
+        builder: (_, __) => BlocProvider(
+          create: (_) => sl<BillingCubit>(),
+          child: const PayBillPage(),
         ),
       ),
     ],

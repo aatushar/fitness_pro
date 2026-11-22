@@ -23,6 +23,9 @@ class AppRoutes {
   /// Admin's gym-fee collection page (ROLE_MANAGER only).
   static const memberSubscriptions = '/member-subscriptions';
 
+  /// Member picks a plan to pay for online (bKash/Nagad/card).
+  static const payBill = '/pay-bill';
+
   static const adminUsers      = '/admin/users';
   static const adminGyms       = '/admin/gyms';
   static const trainerMembers  = '/trainer/members';

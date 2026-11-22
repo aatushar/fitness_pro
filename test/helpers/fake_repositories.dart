@@ -1,10 +1,12 @@
 import 'package:fitness_pro/domain/entities/address_entity.dart';
 import 'package:fitness_pro/domain/entities/admin_dashboard_entity.dart';
+import 'package:fitness_pro/domain/entities/checkout_session_entity.dart';
 import 'package:fitness_pro/domain/entities/gym_entity.dart';
 import 'package:fitness_pro/domain/entities/managed_user_entity.dart';
 import 'package:fitness_pro/domain/entities/birth_info_entity.dart';
 import 'package:fitness_pro/domain/entities/bmi_category.dart';
 import 'package:fitness_pro/domain/entities/bmi_record_entity.dart';
+import 'package:fitness_pro/domain/repositories/billing_repository.dart';
 import 'package:fitness_pro/domain/repositories/bmi_repository.dart';
 import 'package:fitness_pro/domain/repositories/account_repository.dart';
 import 'package:fitness_pro/domain/repositories/age_repository.dart';
@@ -175,6 +177,23 @@ class FakeSubscriptionRepository implements SubscriptionRepository {
       'note': note,
     };
     return activeSubscription;
+  }
+}
+
+class FakeBillingRepository implements BillingRepository {
+  Object? error;
+  int? lastMonths;
+  CheckoutSessionEntity session = const CheckoutSessionEntity(
+    checkoutUrl: 'https://sandbox.shurjopayment.com/pay/abc123',
+    orderId: 'sp-order-1',
+    amount: 1000,
+  );
+
+  @override
+  Future<CheckoutSessionEntity> initiatePayment(int months) async {
+    lastMonths = months;
+    if (error != null) throw error!;
+    return session;
   }
 }
 

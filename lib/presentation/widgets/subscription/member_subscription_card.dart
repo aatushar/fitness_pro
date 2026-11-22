@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/format/formatters.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../domain/entities/subscription_entity.dart';
 import '../../blocs/subscription/my_subscription_cubit.dart';
@@ -258,6 +260,34 @@ class _SubscriptionDetailsState extends State<_SubscriptionDetails> {
                   ? 'Please pay your Gym subscription fee to keep your access.'.tr(context)
                   : 'Pay your Gym subscription fee at the front desk and your access will be activated.'.tr(context),
               style: const TextStyle(fontSize: 12, color: Colors.white),
+            ),
+          ],
+
+          if (s.status != SubscriptionStatus.active && !s.isTestPlan) ...[
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              height: 42,
+              child: FilledButton.icon(
+                onPressed: () async {
+                  final paid = await context.push<bool>(AppRoutes.payBill);
+                  if (paid == true && context.mounted) {
+                    context.read<MySubscriptionCubit>().load();
+                  }
+                },
+                icon: const Icon(Icons.payment_rounded, size: 18),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('Pay Bill'.tr(context)),
+                ),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppColors.purple,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
             ),
           ],
 

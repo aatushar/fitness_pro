@@ -326,4 +326,21 @@ const banglaStrings = <String, String>{
   'Something went wrong. Please try again.':
       'কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।',
   'Empty response from server.': 'সার্ভার থেকে কোনো উত্তর আসেনি।',
+
+  // ── Pay Bill (online payment) ──
+  'Pay Bill': 'বিল পরিশোধ করুন',
+  'Choose a duration': 'মেয়াদ বেছে নিন',
+  'Amount to pay': 'পরিশোধের পরিমাণ',
+  "You'll choose bKash, Nagad or Card on the payment page.":
+      'পেমেন্ট পেজে গিয়ে বিকাশ, নগদ বা কার্ড বেছে নিতে পারবেন।',
+  'Pay Now': 'এখনই পরিশোধ করুন',
+  'Complete Payment': 'পেমেন্ট সম্পন্ন করুন',
+  'Finished paying?': 'পেমেন্ট সম্পন্ন হয়েছে?',
+  'Complete the payment in the browser tab, then come back and tap Refresh.':
+      'ব্রাউজার ট্যাবে পেমেন্ট সম্পন্ন করুন, তারপর ফিরে এসে রিফ্রেশ-এ ট্যাপ করুন।',
+  'Not yet': 'এখনো না',
+  'Refresh': 'রিফ্রেশ',
+  'Payment received. Your membership is active!':
+      'পেমেন্ট গৃহীত হয়েছে। আপনার মেম্বারশিপ সক্রিয়!',
+  'Payment was not completed.': 'পেমেন্ট সম্পন্ন হয়নি।',
 };

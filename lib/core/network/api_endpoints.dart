@@ -1,14 +1,14 @@
 class ApiEndpoints {
   ApiEndpoints._();
 
-  /// Backend address. Defaults to the backend PC's Wi-Fi/LAN IP, which works
-  /// from a real phone on the same network and from the PC itself (web/desktop).
-  /// If the PC's IP changes, override it without editing code:
-  ///   flutter run --dart-define=API_BASE_URL=http://NEW_IP:8080
-  /// Android emulator alternative: http://10.0.2.2:8080
+  /// Backend address. Defaults to 10.0.2.2, the Android emulator's alias for
+  /// the host PC's localhost — use this when running on an emulator.
+  /// Override without editing code, e.g. for a real phone on the same Wi-Fi:
+  ///   flutter run --dart-define=API_BASE_URL=http://192.168.X.X:8080
+  /// Chrome/desktop on the same PC: http://localhost:8080
   static const baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://192.168.1.101:8080',
+    defaultValue: 'http://10.0.2.2:8080',
   );
 
   static const signup  = '$baseUrl/api/auth/signup';
@@ -36,4 +36,7 @@ class ApiEndpoints {
 
   // BMI readings and history (any role)
   static const bmi = '$baseUrl/api/bmi';
+
+  // Pay Bill: member-initiated online payment (bKash/Nagad/card via ShurjoPay)
+  static const payBill = '$baseUrl/api/member/billing/pay';
 }

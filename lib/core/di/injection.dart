@@ -6,6 +6,7 @@ import '../../data/datasources/account_remote_datasource.dart';
 import '../../data/datasources/admin_remote_datasource.dart';
 import '../../data/datasources/age_remote_datasource.dart';
 import '../../data/datasources/auth_remote_datasource.dart';
+import '../../data/datasources/billing_remote_datasource.dart';
 import '../../data/datasources/bmi_remote_datasource.dart';
 import '../../data/datasources/notification_remote_datasource.dart';
 import '../../data/datasources/profile_remote_datasource.dart';
@@ -14,6 +15,7 @@ import '../../data/repositories/account_repository_impl.dart';
 import '../../data/repositories/admin_repository_impl.dart';
 import '../../data/repositories/age_repository_impl.dart';
 import '../../data/repositories/auth_repository_impl.dart';
+import '../../data/repositories/billing_repository_impl.dart';
 import '../../data/repositories/bmi_repository_impl.dart';
 import '../../data/repositories/notification_repository_impl.dart';
 import '../../data/repositories/profile_repository_impl.dart';
@@ -23,6 +25,7 @@ import '../../domain/repositories/account_repository.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../../domain/repositories/age_repository.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../../domain/repositories/billing_repository.dart';
 import '../../domain/repositories/bmi_repository.dart';
 import '../../domain/repositories/notification_repository.dart';
 import '../../domain/repositories/profile_repository.dart';
@@ -31,6 +34,7 @@ import '../../domain/services/reminder_scheduler.dart';
 import '../../domain/usecases/activate_subscription_usecase.dart';
 import '../../domain/usecases/get_birth_info_usecase.dart';
 import '../../domain/usecases/get_bmi_usecase.dart';
+import '../../domain/usecases/initiate_payment_usecase.dart';
 import '../../domain/usecases/get_member_subscriptions_usecase.dart';
 import '../../domain/usecases/get_my_subscription_usecase.dart';
 import '../../domain/usecases/get_notifications_usecase.dart';
@@ -49,6 +53,7 @@ import '../../presentation/blocs/admin/admin_users_cubit.dart';
 import '../../presentation/blocs/admin/gym_options_cubit.dart';
 import '../../presentation/blocs/age/age_cubit.dart';
 import '../../presentation/blocs/auth/auth_bloc.dart';
+import '../../presentation/blocs/billing/billing_cubit.dart';
 import '../../presentation/blocs/bmi/bmi_cubit.dart';
 import '../../presentation/blocs/current_user/current_user_cubit.dart';
 import '../../presentation/blocs/locale/locale_cubit.dart';
@@ -101,6 +106,9 @@ Future<void> setupDependencies() async {
   sl.registerLazySingleton<AccountRemoteDatasource>(
         () => AccountRemoteDatasourceImpl(sl<Dio>()),
   );
+  sl.registerLazySingleton<BillingRemoteDatasource>(
+        () => BillingRemoteDatasourceImpl(sl<Dio>()),
+  );
 
   // Repositories
   sl.registerLazySingleton<AuthRepository>(
@@ -127,6 +135,9 @@ Future<void> setupDependencies() async {
   );
   sl.registerLazySingleton<AccountRepository>(
         () => AccountRepositoryImpl(sl<AccountRemoteDatasource>()),
+  );
+  sl.registerLazySingleton<BillingRepository>(
+        () => BillingRepositoryImpl(sl<BillingRemoteDatasource>()),
   );
 
   // Usecases
@@ -158,6 +169,9 @@ Future<void> setupDependencies() async {
 
   sl.registerLazySingleton(() => GetBmiUseCase(sl<BmiRepository>()));
   sl.registerLazySingleton(() => SaveBmiUseCase(sl<BmiRepository>()));
+  sl.registerLazySingleton(
+        () => InitiatePaymentUseCase(sl<BillingRepository>()),
+  );
 
   // BLoCs
   sl.registerFactory(() => AuthBloc(
@@ -196,6 +210,7 @@ Future<void> setupDependencies() async {
   sl.registerFactory(() => AdminGymsCubit(sl<AdminRepository>()));
   sl.registerFactory(() => GymOptionsCubit(sl<AdminRepository>()));
   sl.registerFactory(() => AccountCubit(sl<AccountRepository>()));
+  sl.registerFactory(() => BillingCubit(sl<InitiatePaymentUseCase>()));
   sl.registerLazySingleton(() => ThemeCubit());
   sl.registerLazySingleton(() => LocaleCubit());
 }
