@@ -13,6 +13,8 @@ class ApiEndpoints {
 
   static const signup  = '$baseUrl/api/auth/signup';
   static const signin  = '$baseUrl/api/auth/signin';
+  static const signout = '$baseUrl/api/auth/signout';
+  static const refreshToken = '$baseUrl/api/auth/refresh-token';
   static const profile = '$baseUrl/api/profile';
   static const changePassword = '$baseUrl/api/profile/change-password';
   static const addresses = '$baseUrl/api/addresses';

@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/network/api_exception.dart';
-import '../../core/storage/token_storage.dart';
 import '../models/user_profile_model.dart';
 import '../../core/l10n/app_strings.dart';
 
@@ -11,20 +10,15 @@ abstract class ProfileRemoteDatasource {
 
 class ProfileRemoteDatasourceImpl implements ProfileRemoteDatasource {
   final Dio _dio;
-  final TokenStorage _tokenStorage;
 
-  ProfileRemoteDatasourceImpl(this._dio, this._tokenStorage);
+  ProfileRemoteDatasourceImpl(this._dio);
 
   @override
   Future<UserProfileModel> getProfile() async {
     try {
-      final token = await _tokenStorage.getToken();
-      final response = await _dio.get<Map<String, dynamic>>(
-        ApiEndpoints.profile,
-        options: Options(headers: {
-          'Authorization': 'Bearer $token',
-        }),
-      );
+      // AuthInterceptor adds the Bearer token (and transparently refreshes
+      // it on a 401) — no need to attach it here too.
+      final response = await _dio.get<Map<String, dynamic>>(ApiEndpoints.profile);
       final data = response.data;
       if (data == null) throw ApiException('Empty response from server.'.trNow);
       // /api/profile calls the id field userId.

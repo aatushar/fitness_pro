@@ -13,6 +13,7 @@ _$SigninResponseModelImpl _$$SigninResponseModelImplFromJson(
       username: json['username'] as String,
       roles: (json['roles'] as List<dynamic>).map((e) => e as String).toList(),
       jwtToken: json['jwtToken'] as String,
+      refreshToken: json['refreshToken'] as String?,
     );
 
 Map<String, dynamic> _$$SigninResponseModelImplToJson(
@@ -22,4 +23,5 @@ Map<String, dynamic> _$$SigninResponseModelImplToJson(
       'username': instance.username,
       'roles': instance.roles,
       'jwtToken': instance.jwtToken,
+      'refreshToken': instance.refreshToken,
     };

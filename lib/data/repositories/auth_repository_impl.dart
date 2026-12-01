@@ -38,6 +38,9 @@ class AuthRepositoryImpl implements AuthRepository {
     );
 
     await _tokenStorage.saveToken(response.jwtToken);
+    if (response.refreshToken != null) {
+      await _tokenStorage.saveRefreshToken(response.refreshToken!);
+    }
     await _tokenStorage.saveUsername(response.username);
     await _tokenStorage.saveRoles(response.roles);
 
@@ -50,7 +53,10 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> signout() => _tokenStorage.clearAll();
+  Future<void> signout() async {
+    await _datasource.signout();
+    await _tokenStorage.clearAll();
+  }
 
   @override
   Future<String?> getSavedUsername() => _tokenStorage.getUsername();

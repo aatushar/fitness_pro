@@ -24,6 +24,7 @@ mixin _$SigninResponseModel {
   String get username => throw _privateConstructorUsedError;
   List<String> get roles => throw _privateConstructorUsedError;
   String get jwtToken => throw _privateConstructorUsedError;
+  String? get refreshToken => throw _privateConstructorUsedError;
 
   /// Serializes this SigninResponseModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -41,7 +42,12 @@ abstract class $SigninResponseModelCopyWith<$Res> {
           SigninResponseModel value, $Res Function(SigninResponseModel) then) =
       _$SigninResponseModelCopyWithImpl<$Res, SigninResponseModel>;
   @useResult
-  $Res call({int id, String username, List<String> roles, String jwtToken});
+  $Res call(
+      {int id,
+      String username,
+      List<String> roles,
+      String jwtToken,
+      String? refreshToken});
 }
 
 /// @nodoc
@@ -63,6 +69,7 @@ class _$SigninResponseModelCopyWithImpl<$Res, $Val extends SigninResponseModel>
     Object? username = null,
     Object? roles = null,
     Object? jwtToken = null,
+    Object? refreshToken = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -81,6 +88,10 @@ class _$SigninResponseModelCopyWithImpl<$Res, $Val extends SigninResponseModel>
           ? _value.jwtToken
           : jwtToken // ignore: cast_nullable_to_non_nullable
               as String,
+      refreshToken: freezed == refreshToken
+          ? _value.refreshToken
+          : refreshToken // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -93,7 +104,12 @@ abstract class _$$SigninResponseModelImplCopyWith<$Res>
       __$$SigninResponseModelImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({int id, String username, List<String> roles, String jwtToken});
+  $Res call(
+      {int id,
+      String username,
+      List<String> roles,
+      String jwtToken,
+      String? refreshToken});
 }
 
 /// @nodoc
@@ -113,6 +129,7 @@ class __$$SigninResponseModelImplCopyWithImpl<$Res>
     Object? username = null,
     Object? roles = null,
     Object? jwtToken = null,
+    Object? refreshToken = freezed,
   }) {
     return _then(_$SigninResponseModelImpl(
       id: null == id
@@ -131,6 +148,10 @@ class __$$SigninResponseModelImplCopyWithImpl<$Res>
           ? _value.jwtToken
           : jwtToken // ignore: cast_nullable_to_non_nullable
               as String,
+      refreshToken: freezed == refreshToken
+          ? _value.refreshToken
+          : refreshToken // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -142,7 +163,8 @@ class _$SigninResponseModelImpl implements _SigninResponseModel {
       {required this.id,
       required this.username,
       required final List<String> roles,
-      required this.jwtToken})
+      required this.jwtToken,
+      this.refreshToken})
       : _roles = roles;
 
   factory _$SigninResponseModelImpl.fromJson(Map<String, dynamic> json) =>
@@ -162,10 +184,12 @@ class _$SigninResponseModelImpl implements _SigninResponseModel {
 
   @override
   final String jwtToken;
+  @override
+  final String? refreshToken;
 
   @override
   String toString() {
-    return 'SigninResponseModel(id: $id, username: $username, roles: $roles, jwtToken: $jwtToken)';
+    return 'SigninResponseModel(id: $id, username: $username, roles: $roles, jwtToken: $jwtToken, refreshToken: $refreshToken)';
   }
 
   @override
@@ -178,13 +202,15 @@ class _$SigninResponseModelImpl implements _SigninResponseModel {
                 other.username == username) &&
             const DeepCollectionEquality().equals(other._roles, _roles) &&
             (identical(other.jwtToken, jwtToken) ||
-                other.jwtToken == jwtToken));
+                other.jwtToken == jwtToken) &&
+            (identical(other.refreshToken, refreshToken) ||
+                other.refreshToken == refreshToken));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, id, username,
-      const DeepCollectionEquality().hash(_roles), jwtToken);
+      const DeepCollectionEquality().hash(_roles), jwtToken, refreshToken);
 
   /// Create a copy of SigninResponseModel
   /// with the given fields replaced by the non-null parameter values.
@@ -208,7 +234,8 @@ abstract class _SigninResponseModel implements SigninResponseModel {
       {required final int id,
       required final String username,
       required final List<String> roles,
-      required final String jwtToken}) = _$SigninResponseModelImpl;
+      required final String jwtToken,
+      final String? refreshToken}) = _$SigninResponseModelImpl;
 
   factory _SigninResponseModel.fromJson(Map<String, dynamic> json) =
       _$SigninResponseModelImpl.fromJson;
@@ -221,6 +248,8 @@ abstract class _SigninResponseModel implements SigninResponseModel {
   List<String> get roles;
   @override
   String get jwtToken;
+  @override
+  String? get refreshToken;
 
   /// Create a copy of SigninResponseModel
   /// with the given fields replaced by the non-null parameter values.

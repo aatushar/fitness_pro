@@ -9,6 +9,7 @@ class SigninResponseModel with _$SigninResponseModel {
     required String username,
     required List<String> roles,
     required String jwtToken,
+    String? refreshToken,
   }) = _SigninResponseModel;
 
   factory SigninResponseModel.fromJson(Map<String, dynamic> json) =>

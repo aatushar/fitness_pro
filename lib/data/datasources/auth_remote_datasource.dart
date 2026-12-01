@@ -9,6 +9,10 @@ import '../../core/l10n/app_strings.dart';
 abstract class AuthRemoteDatasource {
   Future<void> signup(SignupRequestModel request);
   Future<SigninResponseModel> signin(SigninRequestModel request);
+
+  /// Revokes the refresh token server-side. Best-effort: the caller clears
+  /// the local session regardless of whether this succeeds.
+  Future<void> signout();
 }
 
 class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
@@ -21,6 +25,18 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
       await _dio.post<dynamic>(ApiEndpoints.signup, data: request.toJson());
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
+    }
+  }
+
+  @override
+  Future<void> signout() async {
+    // Best-effort: a failed/unreachable call here just means the refresh
+    // token stays valid server-side until its natural expiry — the local
+    // session is cleared by the caller either way.
+    try {
+      await _dio.post<dynamic>(ApiEndpoints.signout);
+    } on DioException {
+      // ignored
     }
   }
 

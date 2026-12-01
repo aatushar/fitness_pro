@@ -71,11 +71,15 @@ Future<void> setupDependencies() async {
 
   // Network — datasources translate DioException into ApiException.
   // AuthInterceptor adds the Bearer token to every non-auth request.
-  sl.registerLazySingleton<Dio>(() => Dio(BaseOptions(
-    connectTimeout: const Duration(seconds: 15),
-    receiveTimeout: const Duration(seconds: 15),
-    headers: {'Content-Type': 'application/json'},
-  ))..interceptors.add(AuthInterceptor(sl<TokenStorage>())));
+  sl.registerLazySingleton<Dio>(() {
+    final dio = Dio(BaseOptions(
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 15),
+      headers: {'Content-Type': 'application/json'},
+    ));
+    dio.interceptors.add(AuthInterceptor(sl<TokenStorage>(), dio));
+    return dio;
+  });
 
   // Phone reminders for subscription expiry (local alarms, no push server)
   sl.registerLazySingleton<ReminderScheduler>(() => LocalReminderScheduler());
@@ -85,7 +89,7 @@ Future<void> setupDependencies() async {
         () => AuthRemoteDatasourceImpl(sl<Dio>()),
   );
   sl.registerLazySingleton<ProfileRemoteDatasource>(
-        () => ProfileRemoteDatasourceImpl(sl<Dio>(), sl<TokenStorage>()),
+        () => ProfileRemoteDatasourceImpl(sl<Dio>()),
   );
   sl.registerLazySingleton<SubscriptionRemoteDatasource>(
         () => SubscriptionRemoteDatasourceImpl(sl<Dio>()),
