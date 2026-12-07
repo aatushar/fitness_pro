@@ -1,14 +1,12 @@
 class ApiEndpoints {
   ApiEndpoints._();
 
-  /// Backend address. Defaults to 10.0.2.2, the Android emulator's alias for
-  /// the host PC's localhost — use this when running on an emulator.
-  /// Override without editing code, e.g. for a real phone on the same Wi-Fi:
-  ///   flutter run --dart-define=API_BASE_URL=http://192.168.X.X:8080
-  /// Chrome/desktop on the same PC: http://localhost:8080
+  /// Uses the live AWS backend by default for run and release builds.
+  /// Override for local development when needed:
+  ///   flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
   static const baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8080',
+    defaultValue: 'https://headphone.pro.bd',
   );
 
   static const signup  = '$baseUrl/api/auth/signup';
