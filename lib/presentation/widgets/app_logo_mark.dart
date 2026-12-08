@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 
-/// Purple rounded square with the dumbbell icon.
+/// The app's gym-avatar logo, rounded into a square.
 class AppLogoMark extends StatelessWidget {
   final double size;
   const AppLogoMark({super.key, this.size = 48});
@@ -11,7 +11,6 @@ class AppLogoMark extends StatelessWidget {
     return Container(
       width: size, height: size,
       decoration: BoxDecoration(
-        color: AppColors.purple,
         borderRadius: BorderRadius.circular(size * 0.29),
         boxShadow: [
           BoxShadow(
@@ -21,9 +20,9 @@ class AppLogoMark extends StatelessWidget {
           ),
         ],
       ),
-      child: Icon(
-        Icons.fitness_center_rounded,
-        color: Colors.white, size: size * 0.46,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(size * 0.29),
+        child: Image.asset('assets/icon/icon.png', fit: BoxFit.cover),
       ),
     );
   }

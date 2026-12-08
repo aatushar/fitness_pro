@@ -81,16 +81,17 @@ class _AuthHeroState extends State<AuthHero>
                           child: Container(
                             width: 84, height: 84,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.18),
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: Colors.white.withValues(alpha: 0.5),
                                 width: 2,
                               ),
                             ),
-                            child: const Icon(
-                              Icons.fitness_center_rounded,
-                              color: Colors.white, size: 44,
+                            child: const ClipOval(
+                              child: Image(
+                                image: AssetImage('assets/icon/icon.png'),
+                                fit: BoxFit.cover,
+                              ),
                             ),
                           ),
                         ),
