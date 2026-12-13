@@ -1,0 +1,34 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'workout_plan_model.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+_$WorkoutPlanModelImpl _$$WorkoutPlanModelImplFromJson(
+        Map<String, dynamic> json) =>
+    _$WorkoutPlanModelImpl(
+      planId: (json['planId'] as num?)?.toInt(),
+      memberId: (json['memberId'] as num).toInt(),
+      memberName: json['memberName'] as String,
+      title: json['title'] as String,
+      createdAt: json['createdAt'] as String?,
+      updatedAt: json['updatedAt'] as String?,
+      days: (json['days'] as List<dynamic>?)
+              ?.map((e) => WorkoutDayModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+    );
+
+Map<String, dynamic> _$$WorkoutPlanModelImplToJson(
+        _$WorkoutPlanModelImpl instance) =>
+    <String, dynamic>{
+      'planId': instance.planId,
+      'memberId': instance.memberId,
+      'memberName': instance.memberName,
+      'title': instance.title,
+      'createdAt': instance.createdAt,
+      'updatedAt': instance.updatedAt,
+      'days': instance.days,
+    };

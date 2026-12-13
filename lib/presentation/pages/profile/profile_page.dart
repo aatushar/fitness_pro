@@ -84,6 +84,10 @@ class ProfilePage extends StatelessWidget {
                         const SizedBox(height: 16),
                         _AccountActions(profile: state.profile),
                         const SizedBox(height: 16),
+                        if (_isPlainMember(state.profile)) ...[
+                          const _WorkoutPlanLink(),
+                          const SizedBox(height: 16),
+                        ],
                         const _AddressSection(),
                         const SizedBox(height: 16),
                         const _SignOutButton(),
@@ -103,6 +107,64 @@ class ProfilePage extends StatelessWidget {
 String _roleOf(ProfileEntity profile) => profile.roles.isNotEmpty
     ? profile.roles.first.replaceAll('ROLE_', '')
     : 'USER';
+
+/// A gym member (not a trainer/manager) — the only role with a workout plan.
+bool _isPlainMember(ProfileEntity profile) =>
+    !profile.roles.contains('ROLE_MANAGER') && !profile.roles.contains('ROLE_TRAINER');
+
+// ── Workout plan link ──────────────────────────────────────────
+
+class _WorkoutPlanLink extends StatelessWidget {
+  const _WorkoutPlanLink();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final tintAlpha = context.isDarkTheme ? 0.2 : 0.12;
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => context.push(AppRoutes.myWorkoutPlan),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: palette.border),
+          ),
+          child: Row(children: [
+            Container(
+              width: 44, height: 44,
+              decoration: BoxDecoration(
+                color: AppColors.purple.withValues(alpha: tintAlpha),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: const Icon(Icons.fitness_center_rounded, color: AppColors.purple, size: 22),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('My Workout Plan'.tr(context),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: palette.textPrimary),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    AppStrings.t(context, "This week's exercises and progress", 'এই সপ্তাহের exercise ও অগ্রগতি'),
+                    style: TextStyle(fontSize: 11, color: palette.textMuted),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: palette.textMuted),
+          ]),
+        ),
+      ),
+    );
+  }
+}
 
 // ── Back button ────────────────────────────────────────────────
 

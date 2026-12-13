@@ -1,15 +1,19 @@
+import 'dart:async';
+
 import '../../core/storage/token_storage.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
 import '../models/signin_request_model.dart';
 import '../models/signup_request_model.dart';
+import '../services/push_notification_service.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDatasource _datasource;
   final TokenStorage _tokenStorage;
+  final PushNotificationService _push;
 
-  AuthRepositoryImpl(this._datasource, this._tokenStorage);
+  AuthRepositoryImpl(this._datasource, this._tokenStorage, this._push);
 
   @override
   Future<void> signup({
@@ -43,17 +47,19 @@ class AuthRepositoryImpl implements AuthRepository {
     }
     await _tokenStorage.saveUsername(response.username);
     await _tokenStorage.saveRoles(response.roles);
+    unawaited(_push.onSignIn());
 
     return UserEntity(
-      id:       response.id,
-      token:    response.jwtToken,
+      id: response.id,
+      token: response.jwtToken,
       username: response.username,
-      roles:    response.roles,
+      roles: response.roles,
     );
   }
 
   @override
   Future<void> signout() async {
+    await _push.onSignOut();
     await _datasource.signout();
     await _tokenStorage.clearAll();
   }

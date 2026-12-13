@@ -30,6 +30,13 @@ class AppRoutes {
   static const adminGyms       = '/admin/gyms';
   static const trainerMembers  = '/trainer/members';
 
+  /// Member's own weekly workout plan.
+  static const myWorkoutPlan = '/workout-plan';
+
+  /// Trainer builds/edits a member's weekly workout plan; needs `extra`:
+  /// {'memberId': int, 'memberName': String}.
+  static const trainerWorkoutPlanEditor = '/trainer/workout-plan';
+
   /// Pages only an admin (ROLE_MANAGER) may open.
   static const adminOnly = {memberSubscriptions, adminUsers, adminGyms};
 }

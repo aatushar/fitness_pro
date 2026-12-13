@@ -400,6 +400,7 @@ class DashboardListTile extends StatelessWidget {
   final String title;
   final String subtitle;
   final Widget? trailing;
+  final VoidCallback? onTap;
 
   const DashboardListTile({
     super.key,
@@ -407,42 +408,59 @@ class DashboardListTile extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.trailing,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final row = Row(
+      children: [
+        leading,
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title,
+                style: TextStyle(
+                  fontSize: 13, fontWeight: FontWeight.w600,
+                  color: palette.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(subtitle,
+                style: TextStyle(fontSize: 11, color: palette.textMuted),
+              ),
+            ],
+          ),
+        ),
+        if (trailing != null) ...[
+          const SizedBox(width: 8),
+          Flexible(child: trailing!),
+        ],
+      ],
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: SurfaceCard(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Row(
-          children: [
-            leading,
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                    style: TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w600,
-                      color: palette.textPrimary,
-                    ),
+        padding: EdgeInsets.zero,
+        child: onTap == null
+            ? Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: row,
+              )
+            : Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: onTap,
+                  borderRadius: BorderRadius.circular(18),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    child: row,
                   ),
-                  const SizedBox(height: 2),
-                  Text(subtitle,
-                    style: TextStyle(fontSize: 11, color: palette.textMuted),
-                  ),
-                ],
+                ),
               ),
-            ),
-            if (trailing != null) ...[
-              const SizedBox(width: 8),
-              Flexible(child: trailing!),
-            ],
-          ],
-        ),
       ),
     );
   }

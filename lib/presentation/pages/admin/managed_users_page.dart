@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/layout/responsive.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../domain/entities/managed_user_entity.dart';
@@ -155,6 +157,7 @@ class _UserTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<AdminUsersCubit>();
+    final palette = context.palette;
     final initial = user.username.isEmpty ? '?' : user.username[0].toUpperCase();
     final details = [
       user.roleLabel.tr(context),
@@ -162,6 +165,7 @@ class _UserTile extends StatelessWidget {
       if (user.phone != null && user.phone!.isNotEmpty) user.phone!,
     ].join(' · ');
 
+    final isPlainMember = user.roleLabel == 'Member';
     return DashboardListTile(
       leading: InitialsAvatar(
         initials: initial,
@@ -173,7 +177,17 @@ class _UserTile extends StatelessWidget {
       ),
       title: user.username,
       subtitle: details,
+      // Trainer's read-only list: tap a member to manage their workout plan.
+      onTap: (!manage && isPlainMember)
+          ? () => context.push(AppRoutes.trainerWorkoutPlanEditor,
+              extra: {'memberId': user.userId, 'memberName': user.username})
+          : null,
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (!manage && isPlainMember)
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: Icon(Icons.fitness_center_rounded, size: 16, color: palette.textMuted),
+          ),
         Flexible(child: StatusChip(
           label: user.status[0] + user.status.substring(1).toLowerCase(),
           tone: user.isActive ? ChipTone.success : ChipTone.danger,

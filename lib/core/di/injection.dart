@@ -11,6 +11,7 @@ import '../../data/datasources/bmi_remote_datasource.dart';
 import '../../data/datasources/notification_remote_datasource.dart';
 import '../../data/datasources/profile_remote_datasource.dart';
 import '../../data/datasources/subscription_remote_datasource.dart';
+import '../../data/datasources/workout_remote_datasource.dart';
 import '../../data/repositories/account_repository_impl.dart';
 import '../../data/repositories/admin_repository_impl.dart';
 import '../../data/repositories/age_repository_impl.dart';
@@ -20,7 +21,9 @@ import '../../data/repositories/bmi_repository_impl.dart';
 import '../../data/repositories/notification_repository_impl.dart';
 import '../../data/repositories/profile_repository_impl.dart';
 import '../../data/repositories/subscription_repository_impl.dart';
+import '../../data/repositories/workout_repository_impl.dart';
 import '../../data/services/local_reminder_scheduler.dart';
+import '../../data/services/push_notification_service.dart';
 import '../../domain/repositories/account_repository.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../../domain/repositories/age_repository.dart';
@@ -30,6 +33,7 @@ import '../../domain/repositories/bmi_repository.dart';
 import '../../domain/repositories/notification_repository.dart';
 import '../../domain/repositories/profile_repository.dart';
 import '../../domain/repositories/subscription_repository.dart';
+import '../../domain/repositories/workout_repository.dart';
 import '../../domain/services/reminder_scheduler.dart';
 import '../../domain/usecases/activate_subscription_usecase.dart';
 import '../../domain/usecases/get_birth_info_usecase.dart';
@@ -46,6 +50,11 @@ import '../../domain/usecases/save_bmi_usecase.dart';
 import '../../domain/usecases/signin_usecase.dart';
 import '../../domain/usecases/signout_usecase.dart';
 import '../../domain/usecases/signup_usecase.dart';
+import '../../domain/usecases/get_my_workout_week_usecase.dart';
+import '../../domain/usecases/toggle_workout_exercise_usecase.dart';
+import '../../domain/usecases/get_member_workout_plan_usecase.dart';
+import '../../domain/usecases/save_member_workout_plan_usecase.dart';
+import '../../domain/usecases/delete_member_workout_plan_usecase.dart';
 import '../../presentation/blocs/account/account_cubit.dart';
 import '../../presentation/blocs/admin/admin_dashboard_cubit.dart';
 import '../../presentation/blocs/admin/admin_gyms_cubit.dart';
@@ -62,6 +71,8 @@ import '../../presentation/blocs/profile/profile_bloc.dart';
 import '../../presentation/blocs/subscription/member_fees_cubit.dart';
 import '../../presentation/blocs/subscription/my_subscription_cubit.dart';
 import '../../presentation/blocs/theme/theme_cubit.dart';
+import '../../presentation/blocs/workout/weekly_workout_cubit.dart';
+import '../../presentation/blocs/workout/workout_plan_editor_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -82,7 +93,13 @@ Future<void> setupDependencies() async {
   });
 
   // Phone reminders for subscription expiry (local alarms, no push server)
-  sl.registerLazySingleton<ReminderScheduler>(() => LocalReminderScheduler());
+  sl.registerLazySingleton(() => LocalReminderScheduler());
+  sl.registerLazySingleton<ReminderScheduler>(() => sl<LocalReminderScheduler>());
+  sl.registerLazySingleton(() => PushNotificationService(
+        sl<Dio>(),
+        sl<TokenStorage>(),
+        sl<LocalReminderScheduler>(),
+      ));
 
   // Datasources
   sl.registerLazySingleton<AuthRemoteDatasource>(
@@ -113,10 +130,17 @@ Future<void> setupDependencies() async {
   sl.registerLazySingleton<BillingRemoteDatasource>(
         () => BillingRemoteDatasourceImpl(sl<Dio>()),
   );
+  sl.registerLazySingleton<WorkoutRemoteDatasource>(
+        () => WorkoutRemoteDatasourceImpl(sl<Dio>()),
+  );
 
   // Repositories
   sl.registerLazySingleton<AuthRepository>(
-        () => AuthRepositoryImpl(sl<AuthRemoteDatasource>(), sl<TokenStorage>()),
+        () => AuthRepositoryImpl(
+          sl<AuthRemoteDatasource>(),
+          sl<TokenStorage>(),
+          sl<PushNotificationService>(),
+        ),
   );
   sl.registerLazySingleton<ProfileRepository>(
         () => ProfileRepositoryImpl(sl<ProfileRemoteDatasource>()),
@@ -142,6 +166,9 @@ Future<void> setupDependencies() async {
   );
   sl.registerLazySingleton<BillingRepository>(
         () => BillingRepositoryImpl(sl<BillingRemoteDatasource>()),
+  );
+  sl.registerLazySingleton<WorkoutRepository>(
+        () => WorkoutRepositoryImpl(sl<WorkoutRemoteDatasource>()),
   );
 
   // Usecases
@@ -176,6 +203,11 @@ Future<void> setupDependencies() async {
   sl.registerLazySingleton(
         () => InitiatePaymentUseCase(sl<BillingRepository>()),
   );
+  sl.registerLazySingleton(() => GetMyWorkoutWeekUseCase(sl<WorkoutRepository>()));
+  sl.registerLazySingleton(() => ToggleWorkoutExerciseUseCase(sl<WorkoutRepository>()));
+  sl.registerLazySingleton(() => GetMemberWorkoutPlanUseCase(sl<WorkoutRepository>()));
+  sl.registerLazySingleton(() => SaveMemberWorkoutPlanUseCase(sl<WorkoutRepository>()));
+  sl.registerLazySingleton(() => DeleteMemberWorkoutPlanUseCase(sl<WorkoutRepository>()));
 
   // BLoCs
   sl.registerFactory(() => AuthBloc(
@@ -215,6 +247,15 @@ Future<void> setupDependencies() async {
   sl.registerFactory(() => GymOptionsCubit(sl<AdminRepository>()));
   sl.registerFactory(() => AccountCubit(sl<AccountRepository>()));
   sl.registerFactory(() => BillingCubit(sl<InitiatePaymentUseCase>()));
+  sl.registerFactory(() => WeeklyWorkoutCubit(
+    sl<GetMyWorkoutWeekUseCase>(),
+    sl<ToggleWorkoutExerciseUseCase>(),
+  ));
+  sl.registerFactory(() => WorkoutPlanEditorCubit(
+    sl<GetMemberWorkoutPlanUseCase>(),
+    sl<SaveMemberWorkoutPlanUseCase>(),
+    sl<DeleteMemberWorkoutPlanUseCase>(),
+  ));
   sl.registerLazySingleton(() => ThemeCubit());
   sl.registerLazySingleton(() => LocaleCubit());
 }

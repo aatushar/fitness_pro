@@ -24,6 +24,7 @@ class LocalReminderScheduler implements ReminderScheduler {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   bool _ready = false;
+  bool _pushHandlesExpiry = false;
 
   bool get _supported =>
       !kIsWeb &&
@@ -112,7 +113,7 @@ class LocalReminderScheduler implements ReminderScheduler {
           mode: mode,
         );
       }
-      if (times.due.isAfter(now)) {
+      if (!_pushHandlesExpiry && times.due.isAfter(now)) {
         await _schedule(
           id: _dueId,
           at: times.due,
@@ -138,7 +139,7 @@ class LocalReminderScheduler implements ReminderScheduler {
             'Please pay your Gym subscription fee.'.trNow,
       );
     }
-    if (times.due.isAfter(now)) {
+    if (!_pushHandlesExpiry && times.due.isAfter(now)) {
       await _schedule(
         id: _dueId,
         at: times.due,
@@ -183,5 +184,12 @@ class LocalReminderScheduler implements ReminderScheduler {
     if (!await _init()) return;
     await _plugin.cancel(id: _warningId);
     await _plugin.cancel(id: _dueId);
+  }
+
+  Future<void> setPushHandlesExpiry(bool enabled) async {
+    _pushHandlesExpiry = enabled;
+    if (enabled && await _init()) {
+      await _plugin.cancel(id: _dueId);
+    }
   }
 }

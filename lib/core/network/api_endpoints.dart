@@ -6,7 +6,7 @@ class ApiEndpoints {
   ///   flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
   static const baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://headphone.pro.bd',
+    defaultValue: 'http://localhost:8080',
   );
 
   static const signup  = '$baseUrl/api/auth/signup';
@@ -39,4 +39,12 @@ class ApiEndpoints {
 
   // Pay Bill: member-initiated online payment (bKash/Nagad/card via ShurjoPay)
   static const payBill = '$baseUrl/api/member/billing/pay';
+
+  // Workout plans: trainer builds a member's weekly plan; the member views it
+  // and ticks off exercises day by day.
+  static const myWorkoutWeek = '$baseUrl/api/member/workout-plan/week';
+  static String toggleWorkoutExercise(int exerciseId) =>
+      '$baseUrl/api/member/workout-plan/exercises/$exerciseId/toggle';
+  static String trainerWorkoutPlan(int memberId) =>
+      '$baseUrl/api/trainer/workout-plans/$memberId';
 }

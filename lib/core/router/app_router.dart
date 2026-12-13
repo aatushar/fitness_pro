@@ -17,6 +17,8 @@ import '../../presentation/blocs/age/age_cubit.dart';
 import '../../presentation/blocs/bmi/bmi_cubit.dart';
 import '../../presentation/blocs/subscription/member_fees_cubit.dart';
 import '../../presentation/blocs/subscription/my_subscription_cubit.dart';
+import '../../presentation/blocs/workout/weekly_workout_cubit.dart';
+import '../../presentation/blocs/workout/workout_plan_editor_cubit.dart';
 import '../../presentation/pages/admin/admin_gyms_page.dart';
 import '../../presentation/pages/admin/managed_users_page.dart';
 import '../../presentation/pages/auth/signin_page.dart';
@@ -30,6 +32,8 @@ import '../../presentation/pages/profile/profile_page.dart';
 import '../../presentation/pages/subscriptions/member_subscriptions_page.dart';
 import '../../presentation/pages/trainer/trainer_dashboard_page.dart';
 import '../../presentation/pages/welcome/welcome_page.dart';
+import '../../presentation/pages/workout/weekly_workout_page.dart';
+import '../../presentation/pages/workout/workout_plan_editor_page.dart';
 import '../../presentation/splash/splash_page.dart';
 import 'app_routes.dart';
 
@@ -189,6 +193,26 @@ class AppRouter {
           create: (_) => sl<BillingCubit>(),
           child: const PayBillPage(),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.myWorkoutPlan,
+        builder: (_, __) => BlocProvider(
+          create: (_) => sl<WeeklyWorkoutCubit>()..load(),
+          child: const WeeklyWorkoutPage(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.trainerWorkoutPlanEditor,
+        builder: (_, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? const {};
+          final memberId = extra['memberId'] as int? ?? 0;
+          final memberName = extra['memberName'] as String? ?? '';
+          return BlocProvider(
+            create: (_) => sl<WorkoutPlanEditorCubit>()
+              ..load(memberId: memberId, memberName: memberName),
+            child: WorkoutPlanEditorPage(memberId: memberId, memberName: memberName),
+          );
+        },
       ),
     ],
   );

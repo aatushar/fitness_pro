@@ -343,4 +343,30 @@ const banglaStrings = <String, String>{
   'Payment received. Your membership is active!':
       'পেমেন্ট গৃহীত হয়েছে। আপনার মেম্বারশিপ সক্রিয়!',
   'Payment was not completed.': 'পেমেন্ট সম্পন্ন হয়নি।',
+
+  // ── Workout plan ──
+  'My Workout Plan': 'আমার ওয়ার্কআউট প্ল্যান',
+  'WORKOUT PLAN': 'ওয়ার্কআউট প্ল্যান',
+  'Workout Plan': 'ওয়ার্কআউট প্ল্যান',
+  'No workout plan yet': 'এখনো কোনো ওয়ার্কআউট প্ল্যান নেই',
+  'Save Plan': 'প্ল্যান সংরক্ষণ করুন',
+  'Remove plan': 'প্ল্যান মুছে ফেলুন',
+  'Remove workout plan?': 'ওয়ার্কআউট প্ল্যান মুছে ফেলবেন?',
+  'Workout plan saved.': 'ওয়ার্কআউট প্ল্যান সংরক্ষিত হয়েছে।',
+  'Workout plan removed.': 'ওয়ার্কআউট প্ল্যান মুছে ফেলা হয়েছে।',
+  'PLAN TITLE': 'প্ল্যানের শিরোনাম',
+  'e.g. Strength Builder': 'যেমন: স্ট্রেংথ বিল্ডার',
+  'Add Exercise': 'Exercise যোগ করুন',
+  'Exercise name': 'Exercise-এর নাম',
+  'Sets': 'সেট',
+  'Reps': 'রেপ',
+  'Muscle group': 'মাংসপেশী গ্রুপ',
+  'None': 'কোনোটি নয়',
+  'Notes (optional)': 'নোট (ঐচ্ছিক)',
+  'e.g. Push Day': 'যেমন: পুশ ডে',
+  'Please enter a plan title.': 'অনুগ্রহ করে প্ল্যানের শিরোনাম লিখুন।',
+  'Add at least one exercise on a workout day.':
+      'অন্তত একটি workout দিনে একটি exercise যোগ করুন।',
+  'Chest': 'বুক', 'Back Exercise': 'পিঠ', 'Legs': 'পা', 'Shoulders': 'কাঁধ',
+  'Arms': 'হাত', 'Core': 'কোর', 'Cardio': 'কার্ডিও', 'Full Body': 'পুরো শরীর',
 };
