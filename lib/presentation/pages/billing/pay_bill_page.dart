@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/format/formatters.dart';
+import '../../../core/layout/responsive.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../blocs/billing/billing_cubit.dart';
@@ -73,7 +74,8 @@ class _PayBillPageState extends State<PayBillPage> {
 
     if (success == true) {
       messenger.showSnackBar(SnackBar(
-        content: Text('Payment received. Your membership is active!'.tr(context)),
+        content:
+            Text('Payment received. Your membership is active!'.tr(context)),
       ));
       Navigator.of(context).pop(true);
     } else {
@@ -101,93 +103,111 @@ class _PayBillPageState extends State<PayBillPage> {
           final saving = state is BillingStarting;
           return SingleChildScrollView(
             padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Choose a duration'.tr(context),
-                  style: TextStyle(
-                    fontSize: 13, fontWeight: FontWeight.w700,
-                    color: palette.label,
+            child: ResponsiveCenter(
+              maxWidth: Breakpoints.formMaxWidth,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Choose a duration'.tr(context),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: palette.label,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final m in _durations)
-                      ChoiceChip(
-                        label: Text(m == 1
-                            ? '1 month'.tr(context)
-                            : AppStrings.t(context, '$m months', '$m মাস')),
-                        selected: _months == m,
-                        selectedColor: AppColors.purple,
-                        labelStyle: TextStyle(
-                          color: _months == m ? Colors.white : palette.textPrimary,
-                        ),
-                        onSelected: saving ? null : (_) => setState(() => _months = m),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: palette.tintPurple,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
-                      Expanded(
-                        child: Text('Amount to pay'.tr(context),
-                          style: TextStyle(fontSize: 13, color: palette.textMuted),
+                      for (final m in _durations)
+                        ChoiceChip(
+                          label: Text(m == 1
+                              ? '1 month'.tr(context)
+                              : AppStrings.t(context, '$m months', '$m মাস')),
+                          selected: _months == m,
+                          selectedColor: AppColors.purple,
+                          labelStyle: TextStyle(
+                            color: _months == m
+                                ? Colors.white
+                                : palette.textPrimary,
+                          ),
+                          onSelected: saving
+                              ? null
+                              : (_) => setState(() => _months = m),
                         ),
-                      ),
-                      Text(formatTaka(_amount),
-                        style: TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.w800,
-                          color: palette.roleText,
-                        ),
-                      ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  "You'll choose bKash, Nagad or Card on the payment page."
-                      .tr(context),
-                  style: TextStyle(fontSize: 12, color: palette.textMuted),
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: FilledButton(
-                    onPressed: saving
-                        ? null
-                        : () => context.read<BillingCubit>().pay(_months),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.purple,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                  const SizedBox(height: 24),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: palette.tintPurple,
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    child: saving
-                        ? const SizedBox(
-                            width: 20, height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white,
-                            ),
-                          )
-                        : FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text('Pay Now'.tr(context)),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Amount to pay'.tr(context),
+                            style: TextStyle(
+                                fontSize: 13, color: palette.textMuted),
                           ),
+                        ),
+                        Flexible(
+                          child: Text(
+                            formatTaka(_amount),
+                            textAlign: TextAlign.end,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: palette.roleText,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  Text(
+                    "You'll choose bKash, Nagad or Card on the payment page."
+                        .tr(context),
+                    style: TextStyle(fontSize: 12, color: palette.textMuted),
+                  ),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: FilledButton(
+                      onPressed: saving
+                          ? null
+                          : () => context.read<BillingCubit>().pay(_months),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.purple,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: saving
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('Pay Now'.tr(context)),
+                            ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         },

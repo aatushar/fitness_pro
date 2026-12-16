@@ -1,9 +1,12 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/di/injection.dart';
 import '../../../core/format/formatters.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
+import '../../../data/services/push_notification_service.dart';
 import '../../../domain/entities/app_notification_entity.dart';
 import '../../blocs/notifications/notifications_cubit.dart';
 import '../../widgets/app_back_button.dart';
@@ -51,6 +54,7 @@ class NotificationsPage extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 12),
+                        if (kIsWeb) const _BrowserNotificationsButton(),
                         if (state.unreadCount > 0)
                           Align(
                             alignment: Alignment.centerRight,
@@ -71,6 +75,53 @@ class NotificationsPage extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+class _BrowserNotificationsButton extends StatefulWidget {
+  const _BrowserNotificationsButton();
+
+  @override
+  State<_BrowserNotificationsButton> createState() =>
+      _BrowserNotificationsButtonState();
+}
+
+class _BrowserNotificationsButtonState
+    extends State<_BrowserNotificationsButton> {
+  bool _enabling = false;
+
+  Future<void> _enable() async {
+    setState(() => _enabling = true);
+    var enabled = false;
+    try {
+      enabled = await sl<PushNotificationService>().enableBrowserNotifications();
+    } catch (_) {
+      // Registration and permission errors share the same retry action.
+    }
+    if (!mounted) return;
+    setState(() => _enabling = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          (enabled
+                  ? 'Browser notifications enabled'
+                  : 'Could not enable browser notifications. Check this site’s notification permission.')
+              .tr(context),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final push = sl<PushNotificationService>();
+    if (!push.canEnableBrowserNotifications || push.browserNotificationsEnabled) {
+      return const SizedBox.shrink();
+    }
+    return TextButton(
+      onPressed: _enabling ? null : _enable,
+      child: Text('Enable browser notifications'.tr(context)),
     );
   }
 }

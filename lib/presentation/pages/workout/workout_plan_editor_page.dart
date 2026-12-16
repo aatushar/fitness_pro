@@ -13,12 +13,22 @@ import '../../widgets/workout/muscle_group_style.dart';
 import '../../../core/l10n/app_strings.dart';
 
 const _dayLabels = {
-  'MONDAY': 'Monday', 'TUESDAY': 'Tuesday', 'WEDNESDAY': 'Wednesday',
-  'THURSDAY': 'Thursday', 'FRIDAY': 'Friday', 'SATURDAY': 'Saturday', 'SUNDAY': 'Sunday',
+  'MONDAY': 'Monday',
+  'TUESDAY': 'Tuesday',
+  'WEDNESDAY': 'Wednesday',
+  'THURSDAY': 'Thursday',
+  'FRIDAY': 'Friday',
+  'SATURDAY': 'Saturday',
+  'SUNDAY': 'Sunday',
 };
 const _dayLabelsBn = {
-  'MONDAY': 'সোমবার', 'TUESDAY': 'মঙ্গলবার', 'WEDNESDAY': 'বুধবার',
-  'THURSDAY': 'বৃহস্পতিবার', 'FRIDAY': 'শুক্রবার', 'SATURDAY': 'শনিবার', 'SUNDAY': 'রবিবার',
+  'MONDAY': 'সোমবার',
+  'TUESDAY': 'মঙ্গলবার',
+  'WEDNESDAY': 'বুধবার',
+  'THURSDAY': 'বৃহস্পতিবার',
+  'FRIDAY': 'শুক্রবার',
+  'SATURDAY': 'শনিবার',
+  'SUNDAY': 'রবিবার',
 };
 
 /// Trainer builds/edits one member's weekly workout plan: a day-of-week
@@ -27,7 +37,8 @@ const _dayLabelsBn = {
 class WorkoutPlanEditorPage extends StatelessWidget {
   final int memberId;
   final String memberName;
-  const WorkoutPlanEditorPage({super.key, required this.memberId, required this.memberName});
+  const WorkoutPlanEditorPage(
+      {super.key, required this.memberId, required this.memberName});
 
   @override
   Widget build(BuildContext context) {
@@ -44,18 +55,24 @@ class WorkoutPlanEditorPage extends StatelessWidget {
                 Row(children: [
                   const AppBackButton(),
                   Expanded(
-                    child: Text(AppStrings.t(context, 'Workout Plan', 'ওয়ার্কআউট প্ল্যান'),
+                    child: Text(
+                      AppStrings.t(
+                          context, 'Workout Plan', 'ওয়ার্কআউট প্ল্যান'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w700,
-                        color: palette.textPrimary, letterSpacing: AppStrings.spacing(-0.3),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: palette.textPrimary,
+                        letterSpacing: AppStrings.spacing(-0.3),
                       ),
                     ),
                   ),
                   const SizedBox(width: 38),
                 ]),
                 const SizedBox(height: 4),
-                Text(memberName, textAlign: TextAlign.center,
+                Text(
+                  memberName,
+                  textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12, color: palette.textMuted),
                 ),
                 const SizedBox(height: 20),
@@ -64,19 +81,27 @@ class WorkoutPlanEditorPage extends StatelessWidget {
                     return switch (state) {
                       WorkoutPlanEditorLoading() => const Padding(
                           padding: EdgeInsets.symmetric(vertical: 80),
-                          child: Center(child: CircularProgressIndicator(color: AppColors.purple)),
+                          child: Center(
+                              child: CircularProgressIndicator(
+                                  color: AppColors.purple)),
                         ),
                       WorkoutPlanEditorFailure(:final message) => Padding(
                           padding: const EdgeInsets.symmetric(vertical: 60),
                           child: Column(children: [
-                            Icon(Icons.cloud_off_rounded, size: 44, color: palette.textMuted),
+                            Icon(Icons.cloud_off_rounded,
+                                size: 44, color: palette.textMuted),
                             const SizedBox(height: 12),
-                            Text(message, textAlign: TextAlign.center,
-                                style: TextStyle(fontSize: 14, color: palette.textMuted)),
+                            Text(message,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                    fontSize: 14, color: palette.textMuted)),
                             const SizedBox(height: 8),
                             TextButton(
-                              onPressed: () =>
-                                  context.read<WorkoutPlanEditorCubit>().load(memberId: memberId, memberName: memberName),
+                              onPressed: () => context
+                                  .read<WorkoutPlanEditorCubit>()
+                                  .load(
+                                      memberId: memberId,
+                                      memberName: memberName),
                               child: Text('Try again'.tr(context)),
                             ),
                           ]),
@@ -132,21 +157,26 @@ class _EditorFormState extends State<_EditorForm> {
       );
 
   Future<void> _save() async {
-    final error = await context.read<WorkoutPlanEditorCubit>().save(_buildEntity());
+    final error =
+        await context.read<WorkoutPlanEditorCubit>().save(_buildEntity());
     if (!mounted) return;
-    showMessage(context, error ?? 'Workout plan saved.'.tr(context), error: error != null);
+    showMessage(context, error ?? 'Workout plan saved.'.tr(context),
+        error: error != null);
   }
 
   Future<void> _delete() async {
     final ok = await confirmAction(context,
         title: 'Remove workout plan?'.tr(context),
-        message: AppStrings.t(context,
+        message: AppStrings.t(
+            context,
             'This member will no longer see a workout plan until you set a new one.',
             'আপনি নতুন প্ল্যান না দেওয়া পর্যন্ত এই মেম্বার কোনো ওয়ার্কআউট প্ল্যান দেখতে পাবে না।'));
     if (!ok || !mounted) return;
-    final error = await context.read<WorkoutPlanEditorCubit>().deletePlanForMember();
+    final error =
+        await context.read<WorkoutPlanEditorCubit>().deletePlanForMember();
     if (!mounted) return;
-    showMessage(context, error ?? 'Workout plan removed.'.tr(context), error: error != null);
+    showMessage(context, error ?? 'Workout plan removed.'.tr(context),
+        error: error != null);
     if (error == null) {
       setState(() {
         _titleCtrl.text = 'Workout Plan';
@@ -163,8 +193,12 @@ class _EditorFormState extends State<_EditorForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('PLAN TITLE'.tr(context),
-          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: palette.label,
+        Text(
+          'PLAN TITLE'.tr(context),
+          style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: palette.label,
               letterSpacing: AppStrings.spacing(0.09)),
         ),
         const SizedBox(height: 8),
@@ -189,15 +223,21 @@ class _EditorFormState extends State<_EditorForm> {
                 child: ElevatedButton.icon(
                   onPressed: saving ? null : _save,
                   icon: saving
-                      ? const SizedBox(width: 16, height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: Colors.white))
                       : const Icon(Icons.save_rounded, size: 18),
-                  label: Text('Save Plan'.tr(context)),
+                  label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Save Plan'.tr(context))),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.purple,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
                   ),
                 ),
               ),
@@ -207,12 +247,18 @@ class _EditorFormState extends State<_EditorForm> {
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: saving ? null : _delete,
-                    icon: const Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.danger),
-                    label: Text('Remove plan'.tr(context), style: const TextStyle(color: AppColors.danger)),
+                    icon: const Icon(Icons.delete_outline_rounded,
+                        size: 18, color: AppColors.danger),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Remove plan'.tr(context),
+                          style: const TextStyle(color: AppColors.danger)),
+                    ),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: AppColors.danger),
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
                     ),
                   ),
                 ),
@@ -267,7 +313,8 @@ class _DayFormState {
   WorkoutDayEntity toEntity() => WorkoutDayEntity(
         dayOfWeek: dayOfWeek,
         restDay: restDay,
-        dayTitle: dayTitleCtrl.text.trim().isEmpty ? null : dayTitleCtrl.text.trim(),
+        dayTitle:
+            dayTitleCtrl.text.trim().isEmpty ? null : dayTitleCtrl.text.trim(),
         exercises: exercises.map((e) => e.toEntity()).toList(),
       );
 }
@@ -290,7 +337,8 @@ class _ExerciseFormState {
     this.muscleGroup,
   });
 
-  factory _ExerciseFormState.from(WorkoutExerciseEntity e) => _ExerciseFormState(
+  factory _ExerciseFormState.from(WorkoutExerciseEntity e) =>
+      _ExerciseFormState(
         nameCtrl: TextEditingController(text: e.name),
         setsCtrl: TextEditingController(text: e.sets?.toString() ?? ''),
         repsCtrl: TextEditingController(text: e.reps ?? ''),
@@ -334,7 +382,9 @@ class _DayEditorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final isBangla = AppStrings.of(context) == AppLanguage.bangla;
-    final label = isBangla ? (_dayLabelsBn[day.dayOfWeek] ?? day.dayOfWeek) : (_dayLabels[day.dayOfWeek] ?? day.dayOfWeek);
+    final label = isBangla
+        ? (_dayLabelsBn[day.dayOfWeek] ?? day.dayOfWeek)
+        : (_dayLabels[day.dayOfWeek] ?? day.dayOfWeek);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -348,13 +398,18 @@ class _DayEditorCard extends StatelessWidget {
         child: ExpansionTile(
           shape: const Border(),
           initiallyExpanded: !day.restDay && day.exercises.isNotEmpty,
-          title: Text(label,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: palette.textPrimary),
+          title: Text(
+            label,
+            style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: palette.textPrimary),
           ),
           subtitle: Text(
             day.restDay
                 ? AppStrings.t(context, 'Rest day', 'বিশ্রামের দিন')
-                : AppStrings.t(context, '${day.exercises.length} exercises', '${day.exercises.length}টি exercise'),
+                : AppStrings.t(context, '${day.exercises.length} exercises',
+                    '${day.exercises.length}টি exercise'),
             style: TextStyle(fontSize: 11, color: palette.textMuted),
           ),
           trailing: Switch(
@@ -376,10 +431,12 @@ class _DayEditorCard extends StatelessWidget {
                         TextField(
                           controller: day.dayTitleCtrl,
                           decoration: InputDecoration(
-                            labelText: AppStrings.t(context, 'Day label (optional)', 'দিনের লেবেল (ঐচ্ছিক)'),
+                            labelText: AppStrings.t(context,
+                                'Day label (optional)', 'দিনের লেবেল (ঐচ্ছিক)'),
                             hintText: 'e.g. Push Day'.tr(context),
                             isDense: true,
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                            border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10)),
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -400,11 +457,14 @@ class _DayEditorCard extends StatelessWidget {
                             onChanged();
                           },
                           icon: const Icon(Icons.add_rounded, size: 18),
-                          label: Text('Add Exercise'.tr(context)),
+                          label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('Add Exercise'.tr(context))),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.purple,
                             side: const BorderSide(color: AppColors.purple),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10)),
                           ),
                         ),
                       ],
@@ -420,12 +480,14 @@ class _DayEditorCard extends StatelessWidget {
 class _ExerciseEditorRow extends StatelessWidget {
   final _ExerciseFormState exercise;
   final VoidCallback onRemove;
-  const _ExerciseEditorRow({super.key, required this.exercise, required this.onRemove});
+  const _ExerciseEditorRow(
+      {super.key, required this.exercise, required this.onRemove});
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    OutlineInputBorder border() => OutlineInputBorder(borderRadius: BorderRadius.circular(10));
+    OutlineInputBorder border() =>
+        OutlineInputBorder(borderRadius: BorderRadius.circular(10));
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -462,8 +524,11 @@ class _ExerciseEditorRow extends StatelessWidget {
                 controller: exercise.setsCtrl,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
-                  labelText: 'Sets'.tr(context), isDense: true, border: border(),
-                  filled: true, fillColor: Theme.of(context).colorScheme.surface,
+                  labelText: 'Sets'.tr(context),
+                  isDense: true,
+                  border: border(),
+                  filled: true,
+                  fillColor: Theme.of(context).colorScheme.surface,
                 ),
               ),
             ),
@@ -472,8 +537,11 @@ class _ExerciseEditorRow extends StatelessWidget {
               child: TextField(
                 controller: exercise.repsCtrl,
                 decoration: InputDecoration(
-                  labelText: 'Reps'.tr(context), isDense: true, border: border(),
-                  filled: true, fillColor: Theme.of(context).colorScheme.surface,
+                  labelText: 'Reps'.tr(context),
+                  isDense: true,
+                  border: border(),
+                  filled: true,
+                  fillColor: Theme.of(context).colorScheme.surface,
                 ),
               ),
             ),
@@ -484,8 +552,10 @@ class _ExerciseEditorRow extends StatelessWidget {
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   labelText: AppStrings.t(context, 'Rest (s)', 'বিশ্রাম (সে)'),
-                  isDense: true, border: border(),
-                  filled: true, fillColor: Theme.of(context).colorScheme.surface,
+                  isDense: true,
+                  border: border(),
+                  filled: true,
+                  fillColor: Theme.of(context).colorScheme.surface,
                 ),
               ),
             ),
@@ -495,18 +565,26 @@ class _ExerciseEditorRow extends StatelessWidget {
             initialValue: exercise.muscleGroup,
             isExpanded: true,
             decoration: InputDecoration(
-              labelText: 'Muscle group'.tr(context), isDense: true, border: border(),
-              filled: true, fillColor: Theme.of(context).colorScheme.surface,
+              labelText: 'Muscle group'.tr(context),
+              isDense: true,
+              border: border(),
+              filled: true,
+              fillColor: Theme.of(context).colorScheme.surface,
             ),
             items: [
-              DropdownMenuItem<String?>(value: null, child: Text('None'.tr(context))),
+              DropdownMenuItem<String?>(
+                  value: null, child: Text('None'.tr(context))),
               for (final g in MuscleGroupStyle.groups)
                 DropdownMenuItem<String?>(
                   value: g,
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(MuscleGroupStyle.iconFor(g), size: 16, color: MuscleGroupStyle.colorFor(g)),
+                  child: Row(children: [
+                    Icon(MuscleGroupStyle.iconFor(g),
+                        size: 16, color: MuscleGroupStyle.colorFor(g)),
                     const SizedBox(width: 8),
-                    Text(g.tr(context)),
+                    Flexible(
+                      child:
+                          Text(g.tr(context), overflow: TextOverflow.ellipsis),
+                    ),
                   ]),
                 ),
             ],
@@ -516,8 +594,11 @@ class _ExerciseEditorRow extends StatelessWidget {
           TextField(
             controller: exercise.notesCtrl,
             decoration: InputDecoration(
-              labelText: 'Notes (optional)'.tr(context), isDense: true, border: border(),
-              filled: true, fillColor: Theme.of(context).colorScheme.surface,
+              labelText: 'Notes (optional)'.tr(context),
+              isDense: true,
+              border: border(),
+              filled: true,
+              fillColor: Theme.of(context).colorScheme.surface,
             ),
           ),
         ],

@@ -6,7 +6,7 @@ class ApiEndpoints {
   ///   flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
   static const baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://localhost:8080',
+    defaultValue: 'https://headphone.pro.bd',
   );
 
   static const signup  = '$baseUrl/api/auth/signup';

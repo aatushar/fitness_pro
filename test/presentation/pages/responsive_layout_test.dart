@@ -26,27 +26,40 @@ import 'package:fitness_pro/domain/usecases/get_notifications_usecase.dart';
 import 'package:fitness_pro/domain/usecases/get_profile_usecase.dart';
 import 'package:fitness_pro/domain/usecases/mark_notifications_read_usecase.dart';
 import 'package:fitness_pro/domain/usecases/get_saved_username_usecase.dart';
+import 'package:fitness_pro/domain/usecases/get_my_workout_week_usecase.dart';
+import 'package:fitness_pro/domain/usecases/toggle_workout_exercise_usecase.dart';
+import 'package:fitness_pro/domain/usecases/get_member_workout_plan_usecase.dart';
+import 'package:fitness_pro/domain/usecases/save_member_workout_plan_usecase.dart';
+import 'package:fitness_pro/domain/usecases/delete_member_workout_plan_usecase.dart';
+import 'package:fitness_pro/domain/usecases/initiate_payment_usecase.dart';
 import 'package:fitness_pro/domain/usecases/signin_usecase.dart';
 import 'package:fitness_pro/domain/usecases/signout_usecase.dart';
 import 'package:fitness_pro/domain/usecases/signup_usecase.dart';
 import 'package:fitness_pro/presentation/blocs/auth/auth_bloc.dart';
+import 'package:fitness_pro/presentation/blocs/billing/billing_cubit.dart';
 import 'package:fitness_pro/presentation/blocs/current_user/current_user_cubit.dart';
 import 'package:fitness_pro/presentation/blocs/notifications/notifications_cubit.dart';
 import 'package:fitness_pro/presentation/blocs/profile/profile_bloc.dart';
 import 'package:fitness_pro/presentation/blocs/profile/profile_event.dart';
 import 'package:fitness_pro/presentation/blocs/subscription/member_fees_cubit.dart';
 import 'package:fitness_pro/presentation/blocs/subscription/my_subscription_cubit.dart';
+import 'package:fitness_pro/presentation/blocs/workout/weekly_workout_cubit.dart';
+import 'package:fitness_pro/presentation/blocs/workout/workout_plan_editor_cubit.dart';
 import 'package:fitness_pro/presentation/blocs/theme/theme_cubit.dart';
 import 'package:fitness_pro/presentation/pages/auth/signin_page.dart';
 import 'package:fitness_pro/presentation/pages/auth/signup_page.dart';
+import 'package:fitness_pro/presentation/pages/billing/pay_bill_page.dart';
 import 'package:fitness_pro/presentation/pages/dashboard/dashboard_page.dart';
 import 'package:fitness_pro/presentation/pages/member/member_dashboard_page.dart';
 import 'package:fitness_pro/presentation/pages/notifications/notifications_page.dart';
 import 'package:fitness_pro/presentation/pages/owner/owner_dashboard_page.dart';
+import 'package:fitness_pro/presentation/pages/subscriptions/activate_subscription_sheet.dart';
 import 'package:fitness_pro/presentation/pages/subscriptions/member_subscriptions_page.dart';
 import 'package:fitness_pro/presentation/pages/trainer/trainer_dashboard_page.dart';
 import 'package:fitness_pro/presentation/pages/profile/profile_page.dart';
 import 'package:fitness_pro/presentation/pages/welcome/welcome_page.dart';
+import 'package:fitness_pro/presentation/pages/workout/weekly_workout_page.dart';
+import 'package:fitness_pro/presentation/pages/workout/workout_plan_editor_page.dart';
 import 'package:fitness_pro/presentation/splash/splash_page.dart';
 import 'package:fitness_pro/core/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
@@ -121,7 +134,8 @@ Widget _dashboard(
       BlocProvider<AgeCubit>(
         create: (_) {
           final age = FakeAgeRepository()
-            ..info = BirthInfoEntity(birthDateTime: DateTime(1995, 5, 17, 15, 27));
+            ..info =
+                BirthInfoEntity(birthDateTime: DateTime(1995, 5, 17, 15, 27));
           return AgeCubit(GetBirthInfoUseCase(age), SaveBirthInfoUseCase(age))
             ..load();
         },
@@ -158,6 +172,16 @@ BlocProvider<MySubscriptionCubit> _mySubscription(SubscriptionEntity s) =>
       )..load(),
     );
 
+BlocProvider<WeeklyWorkoutCubit> _weeklyWorkout() => BlocProvider(
+      create: (_) {
+        final repo = FakeWorkoutRepository();
+        return WeeklyWorkoutCubit(
+          GetMyWorkoutWeekUseCase(repo),
+          ToggleWorkoutExerciseUseCase(repo),
+        )..load();
+      },
+    );
+
 final _expiredSubscription = SubscriptionEntity(
   status: SubscriptionStatus.expired,
   startDate: DateTime(2026, 10, 10),
@@ -187,7 +211,8 @@ FakeSubscriptionRepository _gymMembers() => FakeSubscriptionRepository()
         email: 'member$i@example.com',
         phone: '0170000000$i',
         status: status,
-        endDate: status == SubscriptionStatus.none ? null : DateTime(2026, 12, 1),
+        endDate:
+            status == SubscriptionStatus.none ? null : DateTime(2026, 12, 1),
         daysLeft: status == SubscriptionStatus.expired ? 0 : 12,
         lastAmount: 1500,
       ),
@@ -224,19 +249,19 @@ final _pages = <String, Widget Function()>{
   'Member dashboard': () => _dashboard(
         const MemberDashboardPage(),
         username: 'Mohammad Rakibul Hasan',
-        extra: [_mySubscription(activeSubscription)],
+        extra: [_mySubscription(activeSubscription), _weeklyWorkout()],
       ),
   'Member dashboard · ending soon': () => _dashboard(
         const MemberDashboardPage(),
-        extra: [_mySubscription(_expiringSubscription)],
+        extra: [_mySubscription(_expiringSubscription), _weeklyWorkout()],
       ),
   'Member dashboard · expired': () => _dashboard(
         const MemberDashboardPage(),
-        extra: [_mySubscription(_expiredSubscription)],
+        extra: [_mySubscription(_expiredSubscription), _weeklyWorkout()],
       ),
   'Member dashboard · no plan': () => _dashboard(
         const MemberDashboardPage(),
-        extra: [_mySubscription(_noSubscription)],
+        extra: [_mySubscription(_noSubscription), _weeklyWorkout()],
       ),
   'Notifications': () => _dashboard(const NotificationsPage()),
   'Member fees': () => BlocProvider(
@@ -246,11 +271,84 @@ final _pages = <String, Widget Function()>{
         )..load(),
         child: const MemberSubscriptionsPage(),
       ),
-'Profile': () => MultiBlocProvider(        providers: [          BlocProvider(            create: (_) => ProfileBloc(GetProfileUseCase(FakeProfileRepository()))              ..add(LoadProfile()),          ),          BlocProvider(create: (_) => AccountCubit(FakeAccountRepository())..load()),        ],        child: const ProfilePage(),      ),  'Profile error': () => MultiBlocProvider(        providers: [          BlocProvider(            create: (_) => ProfileBloc(GetProfileUseCase(                FakeProfileRepository()..error = StateError('x')))              ..add(LoadProfile()),          ),          BlocProvider(create: (_) => AccountCubit(FakeAccountRepository())..load()),        ],        child: const ProfilePage(),      ),
+  'Activate subscription sheet': () => BlocProvider(
+        create: (_) => MemberFeesCubit(
+          GetMemberSubscriptionsUseCase(_gymMembers()),
+          ActivateSubscriptionUseCase(_gymMembers()),
+        ),
+        child: Builder(builder: (context) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            showActivateSubscriptionSheet(
+              context,
+              MemberSubscriptionEntity(
+                userId: 1,
+                username: 'a_member_with_a_rather_long_username',
+                email: 'member@example.com',
+                phone: '01700000000',
+                status: SubscriptionStatus.expiringSoon,
+                endDate: DateTime(2026, 12, 1),
+                daysLeft: 2,
+                lastAmount: 1500,
+              ),
+            );
+          });
+          return const Scaffold(body: SizedBox());
+        }),
+      ),
+  'Pay bill': () => BlocProvider(
+        create: (_) =>
+            BillingCubit(InitiatePaymentUseCase(FakeBillingRepository())),
+        child: const PayBillPage(),
+      ),
+  'Weekly workout plan': () => BlocProvider(
+        create: (_) {
+          final repo = FakeWorkoutRepository();
+          return WeeklyWorkoutCubit(
+            GetMyWorkoutWeekUseCase(repo),
+            ToggleWorkoutExerciseUseCase(repo),
+          )..load();
+        },
+        child: const WeeklyWorkoutPage(),
+      ),
+  'Workout plan editor': () => BlocProvider(
+        create: (_) {
+          final repo = FakeWorkoutRepository()..memberPlan = testWorkoutPlan;
+          return WorkoutPlanEditorCubit(
+            GetMemberWorkoutPlanUseCase(repo),
+            SaveMemberWorkoutPlanUseCase(repo),
+            DeleteMemberWorkoutPlanUseCase(repo),
+          )..load(memberId: 1, memberName: 'Test Member');
+        },
+        child:
+            const WorkoutPlanEditorPage(memberId: 1, memberName: 'Test Member'),
+      ),
+  'Profile': () => MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) =>
+                ProfileBloc(GetProfileUseCase(FakeProfileRepository()))
+                  ..add(LoadProfile()),
+          ),
+          BlocProvider(
+              create: (_) => AccountCubit(FakeAccountRepository())..load()),
+        ],
+        child: const ProfilePage(),
+      ),
+  'Profile error': () => MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) => ProfileBloc(GetProfileUseCase(
+                FakeProfileRepository()..error = StateError('x')))
+              ..add(LoadProfile()),
+          ),
+          BlocProvider(
+              create: (_) => AccountCubit(FakeAccountRepository())..load()),
+        ],
+        child: const ProfilePage(),
+      ),
 };
 
-Widget _app(Widget Function() page, Brightness brightness,
-    {Locale? locale}) {
+Widget _app(Widget Function() page, Brightness brightness, {Locale? locale}) {
   final auth = FakeAuthRepository();
   final router = GoRouter(
     initialLocation: '/page',
@@ -263,8 +361,8 @@ Widget _app(Widget Function() page, Brightness brightness,
     providers: [
       BlocProvider(create: (_) => ThemeCubit()),
       BlocProvider(
-        create: (_) => AuthBloc(
-            SignupUseCase(auth), SigninUseCase(auth), SignoutUseCase(auth, FakeReminderScheduler())),
+        create: (_) => AuthBloc(SignupUseCase(auth), SigninUseCase(auth),
+            SignoutUseCase(auth, FakeReminderScheduler())),
       ),
     ],
     child: MaterialApp.router(
@@ -336,7 +434,9 @@ void main() {
             errors.add(e!);
           }
           expect(
-              errors.map((e) => e is FlutterError ? e.toStringDeep() : '$e').toList(),
+              errors
+                  .map((e) => e is FlutterError ? e.toStringDeep() : '$e')
+                  .toList(),
               isEmpty);
 
           await tester.pump(const Duration(seconds: 3));

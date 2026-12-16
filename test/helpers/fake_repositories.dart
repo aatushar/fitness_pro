@@ -22,6 +22,12 @@ import 'package:fitness_pro/domain/entities/profile_entity.dart';
 import 'package:fitness_pro/domain/entities/user_entity.dart';
 import 'package:fitness_pro/domain/repositories/auth_repository.dart';
 import 'package:fitness_pro/domain/repositories/profile_repository.dart';
+import 'package:fitness_pro/domain/entities/day_workout_entity.dart';
+import 'package:fitness_pro/domain/entities/week_workout_entity.dart';
+import 'package:fitness_pro/domain/entities/workout_day_entity.dart';
+import 'package:fitness_pro/domain/entities/workout_exercise_entity.dart';
+import 'package:fitness_pro/domain/entities/workout_plan_entity.dart';
+import 'package:fitness_pro/domain/repositories/workout_repository.dart';
 
 const testUser = UserEntity(
   id: 1,
@@ -98,7 +104,6 @@ class FakeProfileRepository implements ProfileRepository {
     return testProfile;
   }
 }
-
 
 // ── Gym subscription fees ──────────────────────────────────────
 
@@ -291,17 +296,22 @@ class FakeReminderScheduler implements ReminderScheduler {
   }
 }
 
-
 // ── Admin / account ────────────────────────────────────────────
 
 class FakeAdminRepository implements AdminRepository {
   Object? error;
   List<ManagedUserEntity> users = const [
     ManagedUserEntity(
-        userId: 1, username: 'rakib', email: 'rakib@x.com', status: 'ACTIVE',
+        userId: 1,
+        username: 'rakib',
+        email: 'rakib@x.com',
+        status: 'ACTIVE',
         roles: ['ROLE_USER']),
     ManagedUserEntity(
-        userId: 2, username: 'sadia', email: 'sadia@x.com', status: 'INACTIVE',
+        userId: 2,
+        username: 'sadia',
+        email: 'sadia@x.com',
+        status: 'INACTIVE',
         roles: ['ROLE_TRAINER']),
   ];
   List<GymEntity> gyms = const [
@@ -324,8 +334,12 @@ class FakeAdminRepository implements AdminRepository {
         totalManagers: 1,
         totalGyms: 1,
         subscriptions: SubscriptionSummaryEntity(
-            totalMembers: 5, active: 3, expiringSoon: 1, expired: 1,
-            notSubscribed: 0, collectedThisMonth: 3000),
+            totalMembers: 5,
+            active: 3,
+            expiringSoon: 1,
+            expired: 1,
+            notSubscribed: 0,
+            collectedThisMonth: 3000),
       ));
 
   @override
@@ -373,8 +387,13 @@ class FakeAccountRepository implements AccountRepository {
   Object? error;
   List<AddressEntity> addresses = const [
     AddressEntity(
-        addressId: 1, street: 'Road 5', buildingName: 'House 12',
-        city: 'Dhaka', state: 'Dhaka', country: 'Bangladesh', pincode: '12050'),
+        addressId: 1,
+        street: 'Road 5',
+        buildingName: 'House 12',
+        city: 'Dhaka',
+        state: 'Dhaka',
+        country: 'Bangladesh',
+        pincode: '12050'),
   ];
   final calls = <String>[];
 
@@ -409,5 +428,110 @@ class FakeAccountRepository implements AccountRepository {
       _ok('saveAddress:$addressId', null);
 
   @override
-  Future<void> deleteAddress(int addressId) => _ok('deleteAddress:$addressId', null);
+  Future<void> deleteAddress(int addressId) =>
+      _ok('deleteAddress:$addressId', null);
+}
+
+final testWorkoutWeek = WeekWorkoutEntity(
+  hasPlan: true,
+  planTitle: 'Strength Builder',
+  weekStart: DateTime(2026, 12, 14),
+  weekEnd: DateTime(2026, 12, 20),
+  days: [
+    for (var i = 0; i < 7; i++)
+      DayWorkoutEntity(
+        date: DateTime(2026, 12, 14 + i),
+        dayOfWeek: const [
+          'MONDAY',
+          'TUESDAY',
+          'WEDNESDAY',
+          'THURSDAY',
+          'FRIDAY',
+          'SATURDAY',
+          'SUNDAY',
+        ][i],
+        hasPlan: true,
+        restDay: i == 6,
+        dayTitle: i == 6 ? null : 'Day ${i + 1}',
+        exercises: i == 6
+            ? const []
+            : const [
+                WorkoutExerciseEntity(
+                    exerciseId: 1,
+                    name: 'Bench Press',
+                    muscleGroup: 'Chest',
+                    sets: 4,
+                    reps: '12',
+                    completed: true),
+                WorkoutExerciseEntity(
+                    exerciseId: 2,
+                    name: 'Treadmill',
+                    muscleGroup: 'Cardio',
+                    sets: 1,
+                    reps: '30 mins',
+                    completed: false),
+              ],
+        completedCount: i == 6 ? 0 : 1,
+        totalCount: i == 6 ? 0 : 2,
+      ),
+  ],
+);
+
+final testWorkoutPlan = WorkoutPlanEntity(
+  planId: 1,
+  memberId: 1,
+  memberName: 'Test Member',
+  title: 'Strength Builder',
+  days: [
+    for (final d in kDaysOfWeek)
+      WorkoutDayEntity(
+        dayOfWeek: d,
+        restDay: d == 'SUNDAY',
+        dayTitle: d == 'SUNDAY' ? null : 'Workout',
+        exercises: d == 'SUNDAY'
+            ? const []
+            : const [
+                WorkoutExerciseEntity(
+                    exerciseId: 1,
+                    name: 'Bench Press',
+                    muscleGroup: 'Chest',
+                    sets: 4,
+                    reps: '12'),
+              ],
+      ),
+  ],
+);
+
+class FakeWorkoutRepository implements WorkoutRepository {
+  Object? error;
+  WeekWorkoutEntity week = testWorkoutWeek;
+  WorkoutPlanEntity? memberPlan;
+
+  @override
+  Future<WeekWorkoutEntity> getMyWeek({DateTime? date}) async {
+    if (error != null) throw error!;
+    return week;
+  }
+
+  @override
+  Future<DayWorkoutEntity> toggleExercise({
+    required int exerciseId,
+    required DateTime date,
+  }) async {
+    if (error != null) throw error!;
+    return week.days.firstWhere((d) =>
+        d.date.year == date.year &&
+        d.date.month == date.month &&
+        d.date.day == date.day);
+  }
+
+  @override
+  Future<WorkoutPlanEntity?> getMemberPlan(int memberId) async => memberPlan;
+
+  @override
+  Future<WorkoutPlanEntity> saveMemberPlan(WorkoutPlanEntity plan) async =>
+      plan;
+
+  @override
+  Future<void> deleteMemberPlan(int memberId) async {}
 }

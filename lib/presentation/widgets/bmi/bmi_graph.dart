@@ -39,21 +39,22 @@ class BmiGraph extends StatelessWidget {
       Row(children: [
         Expanded(
           child: Text(_date(history.first.createdAt),
-            style: TextStyle(fontSize: 10, color: palette.textMuted)),
+              style: TextStyle(fontSize: 10, color: palette.textMuted)),
         ),
         Expanded(
           child: Text(_date(history.last.createdAt),
-            textAlign: TextAlign.end,
-            style: TextStyle(fontSize: 10, color: palette.textMuted)),
+              textAlign: TextAlign.end,
+              style: TextStyle(fontSize: 10, color: palette.textMuted)),
         ),
       ]),
       const SizedBox(height: 6),
       Row(children: [
-        _Stat('First'.tr(context), values.first.toStringAsFixed(1), palette.textMuted),
+        _Stat('First'.tr(context), values.first.toStringAsFixed(1),
+            palette.textMuted),
         _Stat(
           'Change'.tr(context),
           '${values.last - values.first >= 0 ? '+' : ''}'
-              '${(values.last - values.first).toStringAsFixed(1)}',
+          '${(values.last - values.first).toStringAsFixed(1)}',
           AppColors.purple,
         ),
         _Stat('Latest'.tr(context), values.last.toStringAsFixed(1),
@@ -73,13 +74,16 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Column(children: [
-        Text(value,
+        Text(
+          value,
           style: TextStyle(
-            fontSize: 13, fontWeight: FontWeight.w700, color: color,
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: color,
           ),
         ),
         Text(label,
-          style: TextStyle(fontSize: 9, color: context.palette.textMuted)),
+            style: TextStyle(fontSize: 9, color: context.palette.textMuted)),
       ]),
     );
   }
@@ -121,10 +125,11 @@ class _BmiGraphPainter extends CustomPainter {
     );
     final grid = Paint()
       ..color = gridColor
-      ..strokeWidth = 1;
+      ..strokeWidth = 1 * scale;
     for (final level in [18.5, 25.0, 30.0]) {
       if (level > lo && level < hi) {
-        canvas.drawLine(Offset(0, y(level)), Offset(size.width, y(level)), grid);
+        canvas.drawLine(
+            Offset(0, y(level)), Offset(size.width, y(level)), grid);
       }
     }
 
@@ -136,8 +141,8 @@ class _BmiGraphPainter extends CustomPainter {
     final line = Path()..moveTo(points.first.dx, points.first.dy);
     for (var i = 1; i < points.length; i++) {
       final midX = (points[i - 1].dx + points[i].dx) / 2;
-      line.cubicTo(midX, points[i - 1].dy, midX, points[i].dy,
-          points[i].dx, points[i].dy);
+      line.cubicTo(midX, points[i - 1].dy, midX, points[i].dy, points[i].dx,
+          points[i].dy);
     }
     canvas.drawPath(
       line,

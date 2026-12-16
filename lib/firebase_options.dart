@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -48,6 +45,15 @@ class DefaultFirebaseOptions {
         );
     }
   }
+
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyDxLa4Ut0KLrmZ5viytndRga_PF36DuFs8',
+    appId: '1:273700209235:web:56f99a4e7f8537eb6efca6',
+    messagingSenderId: '273700209235',
+    projectId: 'fitness-plus-fbe0f',
+    authDomain: 'fitness-plus-fbe0f.firebaseapp.com',
+    storageBucket: 'fitness-plus-fbe0f.firebasestorage.app',
+  );
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBiTuxhJIqSKw7sK-oUufjMNa18eqrnFx0',

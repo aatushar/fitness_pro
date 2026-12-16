@@ -8,6 +8,9 @@ import '../../blocs/age/age_cubit.dart';
 import '../../blocs/bmi/bmi_cubit.dart';
 import '../../blocs/notifications/notifications_cubit.dart';
 import '../../blocs/subscription/my_subscription_cubit.dart';
+import '../../blocs/workout/weekly_workout_cubit.dart';
+import '../../../domain/entities/day_workout_entity.dart';
+import '../../../domain/entities/workout_exercise_entity.dart';
 import '../../widgets/age/age_calculator_card.dart';
 import '../../widgets/app_bottom_nav.dart';
 import '../../widgets/bmi/bmi_card.dart';
@@ -15,13 +18,14 @@ import '../../widgets/dashboard/dashboard_cards.dart';
 import '../../widgets/dashboard/dashboard_header.dart';
 import '../../widgets/dashboard/dashboard_scaffold.dart';
 import '../../widgets/subscription/member_subscription_card.dart';
+import '../../widgets/workout/muscle_group_style.dart';
 import '../../widgets/section_title.dart';
 import '../../../core/l10n/app_strings.dart';
 
 // ── Sample data — later API থেকে আসবে ─────────────────────────
 
-const double _height     = 175;
-const double _weight     = 68;
+const double _height = 175;
+const double _weight = 68;
 const double _goalWeight = 65;
 
 class _WeightPoint {
@@ -37,30 +41,6 @@ const _weightHistory = [
   _WeightPoint('Aug', 70.0),
   _WeightPoint('Sep', 69.0),
   _WeightPoint('Oct', 68.0),
-];
-
-class _Workout {
-  final String icon;
-  final Color color;
-  final String name;
-  final String detail;
-  final bool done;
-  const _Workout(this.icon, this.color, this.name, this.detail, this.done);
-}
-
-const _workouts = [
-  _Workout('🏋️', AppColors.purple,  'Bench Press', '4 sets · 12 reps · 60 kg', true),
-  _Workout('🏃', AppColors.success, 'Treadmill',   '30 mins · 6 km/h',         true),
-  _Workout('💪', AppColors.info,    'Bicep Curls', '3 sets · 15 reps · 15 kg', false),
-  _Workout('🧘', AppColors.warning, 'Stretching',  '15 mins cool down',        false),
-];
-
-enum _DayStatus { done, today, rest }
-
-const _weekDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-const _weekStatus = [
-  _DayStatus.done, _DayStatus.done, _DayStatus.done, _DayStatus.today,
-  _DayStatus.rest, _DayStatus.rest, _DayStatus.rest,
 ];
 
 const _navItems = [
@@ -88,9 +68,12 @@ class MemberDashboardPage extends StatelessWidget {
         context.read<NotificationsCubit>().load(),
         context.read<AgeCubit>().load(),
         context.read<BmiCubit>().load(),
+        context.read<WeeklyWorkoutCubit>().load(),
       ]),
       children: [
-        DashboardHeader(roleLabel: 'Gym Member'.tr(context), fallbackName: 'Member'.tr(context)),
+        DashboardHeader(
+            roleLabel: 'Gym Member'.tr(context),
+            fallbackName: 'Member'.tr(context)),
         SizedBox(height: 20),
         MemberSubscriptionCard(),
         SizedBox(height: 20),
@@ -136,14 +119,17 @@ class _MyTrainerCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_trainerName,
+                Text(
+                  _trainerName,
                   style: TextStyle(
-                    fontSize: 14, fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
                     color: palette.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text('Strength coach · assigned since Oct 1'.tr(context),
+                Text(
+                  'Strength coach · assigned since Oct 1'.tr(context),
                   style: TextStyle(fontSize: 11, color: palette.textMuted),
                 ),
               ],
@@ -151,7 +137,8 @@ class _MyTrainerCard extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Flexible(
-            child: StatusChip(label: 'Beginner plan'.tr(context), tone: ChipTone.info),
+            child: StatusChip(
+                label: 'Beginner plan'.tr(context), tone: ChipTone.info),
           ),
         ],
       ),
@@ -191,21 +178,26 @@ class _BodyStatsRow extends StatelessWidget {
                 Text.rich(
                   TextSpan(
                     children: [
-                      TextSpan(text: stats[i].$2,
+                      TextSpan(
+                        text: stats[i].$2,
                         style: TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.w800,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
                           color: palette.textPrimary,
                         ),
                       ),
-                      TextSpan(text: ' ${stats[i].$3}',
-                        style: TextStyle(fontSize: 10, color: palette.textMuted),
+                      TextSpan(
+                        text: ' ${stats[i].$3}',
+                        style:
+                            TextStyle(fontSize: 10, color: palette.textMuted),
                       ),
                     ],
                   ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 2),
-                Text(stats[i].$4,
+                Text(
+                  stats[i].$4,
                   style: TextStyle(fontSize: 9, color: palette.textMuted),
                 ),
               ]),
@@ -241,24 +233,29 @@ class _WeightGraphCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text('Last 6 Months'.tr(context),
+                child: Text(
+                  'Last 6 Months'.tr(context),
                   style: TextStyle(
-                    fontSize: 13, fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
                     color: palette.textPrimary,
                   ),
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 10, vertical: 4,
+                  horizontal: 10,
+                  vertical: 4,
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.purple.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text('Weight (kg)'.tr(context),
+                child: Text(
+                  'Weight (kg)'.tr(context),
                   style: TextStyle(
-                    fontSize: 10, fontWeight: FontWeight.w600,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
                     color: AppColors.purple,
                   ),
                 ),
@@ -295,7 +292,8 @@ class _WeightGraphCard extends StatelessWidget {
                 Expanded(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(e.month.tr(context),
+                    child: Text(
+                      e.month.tr(context),
                       style: TextStyle(fontSize: 9, color: palette.textMuted),
                     ),
                   ),
@@ -308,10 +306,22 @@ class _WeightGraphCard extends StatelessWidget {
           // Summary
           Row(
             children: [
-              _GraphStat(label: 'Start'.tr(context), value: '74 kg'.tr(context), color: palette.textMuted),
-              _GraphStat(label: 'Lost'.tr(context), value: '↓ 6 kg'.tr(context), color: AppColors.success),
-              _GraphStat(label: 'Current'.tr(context), value: '68 kg'.tr(context), color: AppColors.purple),
-              _GraphStat(label: 'Goal'.tr(context), value: '65 kg'.tr(context), color: AppColors.warning),
+              _GraphStat(
+                  label: 'Start'.tr(context),
+                  value: '74 kg'.tr(context),
+                  color: palette.textMuted),
+              _GraphStat(
+                  label: 'Lost'.tr(context),
+                  value: '↓ 6 kg'.tr(context),
+                  color: AppColors.success),
+              _GraphStat(
+                  label: 'Current'.tr(context),
+                  value: '68 kg'.tr(context),
+                  color: AppColors.purple),
+              _GraphStat(
+                  label: 'Goal'.tr(context),
+                  value: '65 kg'.tr(context),
+                  color: AppColors.warning),
             ],
           ),
         ],
@@ -335,14 +345,17 @@ class _GraphStat extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Column(children: [
-        Text(value,
+        Text(
+          value,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 13, fontWeight: FontWeight.w700,
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
             color: color,
           ),
         ),
-        Text(label,
+        Text(
+          label,
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 9, color: context.palette.textMuted),
         ),
@@ -353,97 +366,332 @@ class _GraphStat extends StatelessWidget {
 
 // ── Workout Card ───────────────────────────────────────────────
 
+/// Today's workout, pulled live from the member's assigned plan
+/// (GET the week via [WeeklyWorkoutCubit]); tapping a checkmark toggles
+/// completion the same way the full "My Workout Plan" page does.
 class _WorkoutCard extends StatelessWidget {
   const _WorkoutCard();
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final isDark = context.isDarkTheme;
+    return BlocBuilder<WeeklyWorkoutCubit, WeeklyWorkoutState>(
+      builder: (context, state) => switch (state) {
+        WeeklyWorkoutLoading() => _WorkoutCardShell(
+            palette: palette,
+            child: const Padding(
+              padding: EdgeInsets.symmetric(vertical: 28),
+              child: Center(
+                  child: CircularProgressIndicator(color: AppColors.purple)),
+            ),
+          ),
+        WeeklyWorkoutFailure(:final message) => _WorkoutCardShell(
+            palette: palette,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(message,
+                    style: TextStyle(fontSize: 12, color: palette.textMuted)),
+                TextButton(
+                  onPressed: () => context.read<WeeklyWorkoutCubit>().load(),
+                  child: Text('Try again'.tr(context)),
+                ),
+              ],
+            ),
+          ),
+        WeeklyWorkoutLoaded(
+          :final week,
+          :final selectedIndex,
+          :final togglingExerciseId
+        ) =>
+          _WorkoutCardShell(
+            palette: palette,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _DayChipsRow(days: week.days, selectedIndex: selectedIndex),
+                if (week.hasPlan &&
+                    !week.days[selectedIndex].restDay &&
+                    week.days[selectedIndex].totalCount > 0) ...[
+                  const SizedBox(height: 14),
+                  _TodayProgressBar(day: week.days[selectedIndex]),
+                ],
+                const SizedBox(height: 14),
+                _TodayExercises(
+                  hasPlan: week.hasPlan,
+                  day: week.days[selectedIndex],
+                  togglingExerciseId: togglingExerciseId,
+                ),
+              ],
+            ),
+          ),
+      },
+    );
+  }
+}
 
+class _WorkoutCardShell extends StatelessWidget {
+  final AppPalette palette;
+  final Widget child;
+  const _WorkoutCardShell({required this.palette, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: palette.border),
       ),
-      child: Column(children: [
-        // Day chips
-        Row(
-          children: List.generate(_weekDays.length, (i) {
-            final (bg, fg) = switch (_weekStatus[i]) {
-              _DayStatus.today => (AppColors.purple, Colors.white),
-              _DayStatus.done  => (palette.tintPurple, AppColors.purple),
-              _DayStatus.rest  => (palette.surfaceAlt, palette.textMuted),
-            };
-            return Expanded(
-              child: Container(
-                margin: EdgeInsets.only(right: i < _weekDays.length - 1 ? 5 : 0),
-                padding: const EdgeInsets.symmetric(vertical: 7),
-                decoration: BoxDecoration(
-                  color: bg,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(_weekDays[i],
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 11, fontWeight: FontWeight.w700,
-                    color: fg,
-                  ),
-                ),
-              ),
-            );
-          }),
-        ),
+      child: child,
+    );
+  }
+}
 
-        const SizedBox(height: 14),
+class _DayChipsRow extends StatelessWidget {
+  final List<DayWorkoutEntity> days;
+  final int selectedIndex;
+  const _DayChipsRow({required this.days, required this.selectedIndex});
 
-        // Workout items
-        for (var i = 0; i < _workouts.length; i++) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(children: [
-              Container(
-                width: 36, height: 36,
-                decoration: BoxDecoration(
-                  color: _workouts[i].color.withValues(
-                    alpha: isDark ? 0.2 : 0.12,
-                  ),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Center(
-                  child: Text(_workouts[i].icon,
-                      style: const TextStyle(fontSize: 16)),
-                ),
+  static const _letters = {
+    'MONDAY': 'M',
+    'TUESDAY': 'T',
+    'WEDNESDAY': 'W',
+    'THURSDAY': 'T',
+    'FRIDAY': 'F',
+    'SATURDAY': 'S',
+    'SUNDAY': 'S',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Row(
+      children: List.generate(days.length, (i) {
+        final day = days[i];
+        final (bg, fg) = switch (true) {
+          _ when i == selectedIndex => (AppColors.purple, Colors.white),
+          _ when day.restDay => (palette.surfaceAlt, palette.textMuted),
+          _ when day.totalCount > 0 && day.isFullyDone => (
+              palette.tintPurple,
+              AppColors.purple
+            ),
+          _ => (palette.surfaceAlt, palette.textMuted),
+        };
+        return Expanded(
+          child: Container(
+            margin: EdgeInsets.only(right: i < days.length - 1 ? 5 : 0),
+            padding: const EdgeInsets.symmetric(vertical: 7),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              _letters[day.dayOfWeek] ?? '',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: fg,
               ),
-              const SizedBox(width: 12),
-              Expanded(child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(_workouts[i].name.tr(context),
-                    style: TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w600,
-                      color: palette.textPrimary,
-                    ),
-                  ),
-                  Text(_workouts[i].detail.tr(context),
-                    style: TextStyle(fontSize: 10, color: palette.textMuted),
-                  ),
-                ],
-              )),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  _workouts[i].done ? '✅' : '⏳',
-                  style: const TextStyle(fontSize: 18),
-                ),
-              ),
-            ]),
+            ),
           ),
-          if (i < _workouts.length - 1)
-            Divider(height: 1, color: palette.border),
+        );
+      }),
+    );
+  }
+}
+
+class _TodayProgressBar extends StatelessWidget {
+  final DayWorkoutEntity day;
+  const _TodayProgressBar({required this.day});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                AppStrings.t(context, "Today's progress", 'আজকের অগ্রগতি'),
+                style: TextStyle(fontSize: 11, color: palette.textMuted),
+              ),
+            ),
+            Text(
+              AppStrings.digits('${day.completedCount}/${day.totalCount}'),
+              style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: palette.textPrimary),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: LinearProgressIndicator(
+            value: day.progress,
+            minHeight: 7,
+            backgroundColor: palette.surfaceAlt,
+            valueColor: AlwaysStoppedAnimation<Color>(
+              day.isFullyDone ? AppColors.success : AppColors.purple,
+            ),
+          ),
+        ),
+        if (day.isFullyDone) ...[
+          const SizedBox(height: 6),
+          Text(
+            '✓ ${AppStrings.t(context, "Workout complete! Great job.", "ওয়ার্কআউট সম্পন্ন! দারুণ করেছেন।")}',
+            style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: AppColors.success),
+          ),
         ],
+      ],
+    );
+  }
+}
+
+class _TodayExercises extends StatelessWidget {
+  final bool hasPlan;
+  final DayWorkoutEntity day;
+  final int? togglingExerciseId;
+  const _TodayExercises(
+      {required this.hasPlan, required this.day, this.togglingExerciseId});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+
+    if (!hasPlan) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Text(
+          AppStrings.t(
+              context,
+              "Your trainer hasn't set up a workout plan for you yet.",
+              'আপনার ট্রেইনার এখনো কোনো ওয়ার্কআউট প্ল্যান তৈরি করেননি।'),
+          style: TextStyle(fontSize: 12, color: palette.textMuted),
+        ),
+      );
+    }
+    if (day.restDay) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Text(
+          AppStrings.t(context, 'Rest day — recovery is part of the plan.',
+              'বিশ্রামের দিন — বিশ্রামও পরিকল্পনার একটি অংশ।'),
+          style: TextStyle(fontSize: 12, color: palette.textMuted),
+        ),
+      );
+    }
+    if (day.exercises.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Text(
+          'No exercises set for this day'.tr(context),
+          style: TextStyle(fontSize: 12, color: palette.textMuted),
+        ),
+      );
+    }
+
+    return Column(children: [
+      for (var i = 0; i < day.exercises.length; i++) ...[
+        _ExerciseRow(
+            exercise: day.exercises[i],
+            toggling: togglingExerciseId == day.exercises[i].exerciseId),
+        if (i < day.exercises.length - 1)
+          Divider(height: 1, color: palette.border),
+      ],
+    ]);
+  }
+}
+
+class _ExerciseRow extends StatelessWidget {
+  final WorkoutExerciseEntity exercise;
+  final bool toggling;
+  const _ExerciseRow({required this.exercise, required this.toggling});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final isDark = context.isDarkTheme;
+    final done = exercise.completed == true;
+    final color = MuscleGroupStyle.colorFor(exercise.muscleGroup);
+
+    final details = <String>[
+      if (exercise.sets != null)
+        AppStrings.t(context, '${exercise.sets} sets', '${exercise.sets} সেট'),
+      if (exercise.reps != null && exercise.reps!.isNotEmpty)
+        AppStrings.t(context, '${exercise.reps} reps', '${exercise.reps} রেপ'),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(children: [
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: isDark ? 0.2 : 0.12),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(MuscleGroupStyle.iconFor(exercise.muscleGroup),
+              color: color, size: 18),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+            child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              exercise.name,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: palette.textPrimary,
+                decoration: done ? TextDecoration.lineThrough : null,
+              ),
+            ),
+            if (details.isNotEmpty)
+              Text(
+                details.join(' · '),
+                style: TextStyle(fontSize: 10, color: palette.textMuted),
+              ),
+          ],
+        )),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 28,
+          height: 28,
+          child: toggling
+              ? const Padding(
+                  padding: EdgeInsets.all(5),
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: AppColors.purple),
+                )
+              : IconButton(
+                  padding: EdgeInsets.zero,
+                  icon: Icon(
+                    done
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    color: done ? AppColors.success : palette.textMuted,
+                    size: 24,
+                  ),
+                  onPressed: exercise.exerciseId == null
+                      ? null
+                      : () => context
+                          .read<WeeklyWorkoutCubit>()
+                          .toggleExercise(exercise.exerciseId!),
+                ),
+        ),
       ]),
     );
   }
@@ -505,8 +753,12 @@ class _WeightGraphPainter extends CustomPainter {
     for (var i = 1; i < points.length; i++) {
       final midX = (points[i - 1].dx + points[i].dx) / 2;
       linePath.cubicTo(
-        midX, points[i - 1].dy, midX, points[i].dy,
-        points[i].dx, points[i].dy,
+        midX,
+        points[i - 1].dy,
+        midX,
+        points[i].dy,
+        points[i].dx,
+        points[i].dy,
       );
     }
     canvas.drawPath(linePath, linePaint);

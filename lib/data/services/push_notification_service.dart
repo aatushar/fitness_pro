@@ -10,10 +10,17 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/storage/token_storage.dart';
 import '../../firebase_options.dart';
+import 'browser_notifications_stub.dart'
+    if (dart.library.js_interop) 'browser_notifications_web.dart';
 import 'local_reminder_scheduler.dart';
 
 class PushNotificationService with WidgetsBindingObserver {
   static const _endpoint = '${ApiEndpoints.notifications}/devices';
+  static const _webVapidKey = String.fromEnvironment(
+    'FIREBASE_WEB_VAPID_KEY',
+    defaultValue:
+        'BLvjraaWpuEmh-SDZqSoLN51-J3zUBD5J1hPaB2WHwmrwK8t1a0m2s-NFzh2tPMxC7BeSR2r2lh-uE3zsUSWYac',
+  );
   static const _channel = AndroidNotificationChannel(
     'subscription_push',
     'Subscription updates',
@@ -32,9 +39,23 @@ class PushNotificationService with WidgetsBindingObserver {
 
   PushNotificationService(this._dio, this._tokens, this._localReminders);
 
-  bool get _android => defaultTargetPlatform == TargetPlatform.android;
-  bool get _supported =>
-      !kIsWeb && (_android || defaultTargetPlatform == TargetPlatform.iOS);
+  bool get _android =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  bool get _supported => kIsWeb
+      ? browserNotificationsAvailable
+      : _android || defaultTargetPlatform == TargetPlatform.iOS;
+  bool get canEnableBrowserNotifications => kIsWeb && _supported;
+  bool get browserNotificationsEnabled =>
+      canEnableBrowserNotifications && _registeredToken != null;
+
+  Future<bool> enableBrowserNotifications() async {
+    if (!canEnableBrowserNotifications ||
+        !await requestBrowserNotificationPermission()) {
+      return false;
+    }
+    await start();
+    return browserNotificationsEnabled;
+  }
 
   Future<void> start() => _queue(_register);
 
@@ -48,8 +69,7 @@ class PushNotificationService with WidgetsBindingObserver {
     return _queue(() async {
       try {
         if (_initialized && await _tokens.hasToken()) {
-          final token =
-              _registeredToken ?? await FirebaseMessaging.instance.getToken();
+          final token = _registeredToken ?? await _getToken();
           if (token != null) await _unregister(token);
         }
       } catch (_) {
@@ -86,10 +106,7 @@ class PushNotificationService with WidgetsBindingObserver {
           .resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin>()
           ?.createNotificationChannel(_channel);
-      FirebaseMessaging.onMessage.listen((message) {
-        unawaited(_queue(() => _showForeground(message)));
-      });
-    } else {
+    } else if (!kIsWeb) {
       await FirebaseMessaging.instance
           .setForegroundNotificationPresentationOptions(
         alert: true,
@@ -97,24 +114,32 @@ class PushNotificationService with WidgetsBindingObserver {
         sound: true,
       );
     }
+    if (_android || kIsWeb) {
+      FirebaseMessaging.onMessage.listen((message) {
+        unawaited(_queue(() => _showForeground(message)));
+      });
+    }
     WidgetsBinding.instance.addObserver(this);
-    FirebaseMessaging.instance.onTokenRefresh.listen((_) {
-      unawaited(start());
-    }, onError: (Object _) {
-      debugPrint('Could not refresh the subscription push token.');
-    });
+    if (!kIsWeb) {
+      FirebaseMessaging.instance.onTokenRefresh.listen((_) {
+        unawaited(start());
+      }, onError: (Object _) {
+        debugPrint('Could not refresh the subscription push token.');
+      });
+    }
     _initialized = true;
   }
 
   Future<void> _register() async {
     if (_signingOut) return;
-    if (!_initialized) await _initialize();
     final username = await _tokens.getUsername();
     if (username == null || !await _tokens.hasToken()) return;
+    if (!_initialized) await _initialize();
 
     final messaging = FirebaseMessaging.instance;
     var settings = await messaging.getNotificationSettings();
-    if (!_requestedPermission &&
+    if (!kIsWeb &&
+        !_requestedPermission &&
         settings.authorizationStatus != AuthorizationStatus.authorized &&
         settings.authorizationStatus != AuthorizationStatus.provisional) {
       _requestedPermission = true;
@@ -122,13 +147,15 @@ class PushNotificationService with WidgetsBindingObserver {
     }
     if (settings.authorizationStatus != AuthorizationStatus.authorized &&
         settings.authorizationStatus != AuthorizationStatus.provisional) {
-      await _localReminders.setPushHandlesExpiry(false);
+      final previousToken = _registeredToken;
       _registeredToken = null;
+      if (kIsWeb && previousToken != null) await _unregister(previousToken);
+      await _localReminders.setPushHandlesExpiry(false);
       return;
     }
-    if (!_android && await messaging.getAPNSToken() == null) return;
+    if (!kIsWeb && !_android && await messaging.getAPNSToken() == null) return;
 
-    final token = await messaging.getToken();
+    final token = await _getToken();
     if (token == null ||
         _signingOut ||
         username != await _tokens.getUsername()) {
@@ -142,6 +169,18 @@ class PushNotificationService with WidgetsBindingObserver {
     if (previousToken != null) await _unregister(previousToken);
   }
 
+  Future<String?> _getToken() async {
+    final messaging = FirebaseMessaging.instance;
+    if (kIsWeb &&
+        (await messaging.getNotificationSettings()).authorizationStatus !=
+            AuthorizationStatus.authorized) {
+      return null;
+    }
+    return messaging.getToken(
+      vapidKey: kIsWeb && _webVapidKey.isNotEmpty ? _webVapidKey : null,
+    );
+  }
+
   Future<void> _unregister(String token) async {
     await _dio.delete<void>(_endpoint, data: {'token': token});
   }
@@ -153,6 +192,10 @@ class PushNotificationService with WidgetsBindingObserver {
     }
     final id = int.tryParse(message.data['notificationId'] as String? ?? '');
     if (id == null) return;
+    if (kIsWeb) {
+      await showBrowserNotification(notification.title, notification.body, id);
+      return;
+    }
     await _foreground.show(
       id: id & 0x7fffffff,
       title: notification.title,

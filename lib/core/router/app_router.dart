@@ -126,10 +126,14 @@ class AppRouter {
       _dashboardRoute(
         AppRoutes.memberDashboard,
         const MemberDashboardPage(),
-        // The member's own subscription card (also sets the phone reminders).
+        // The member's own subscription card (also sets the phone reminders)
+        // and this week's workout plan, shown live on the dashboard.
         extraProviders: [
           BlocProvider<MySubscriptionCubit>(
             create: (_) => sl<MySubscriptionCubit>()..load(),
+          ),
+          BlocProvider<WeeklyWorkoutCubit>(
+            create: (_) => sl<WeeklyWorkoutCubit>()..load(),
           ),
         ],
       ),
