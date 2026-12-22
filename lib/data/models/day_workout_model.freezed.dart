@@ -21,9 +21,10 @@ DayWorkoutModel _$DayWorkoutModelFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$DayWorkoutModel {
   String get date => throw _privateConstructorUsedError;
-  String get dayOfWeek => throw _privateConstructorUsedError;
+  String? get dayOfWeek => throw _privateConstructorUsedError;
   bool get hasPlan => throw _privateConstructorUsedError;
   bool get restDay => throw _privateConstructorUsedError;
+  String? get status => throw _privateConstructorUsedError;
   String? get dayTitle => throw _privateConstructorUsedError;
   List<WorkoutExerciseModel> get exercises =>
       throw _privateConstructorUsedError;
@@ -49,9 +50,10 @@ abstract class $DayWorkoutModelCopyWith<$Res> {
   @useResult
   $Res call(
       {String date,
-      String dayOfWeek,
+      String? dayOfWeek,
       bool hasPlan,
       bool restDay,
+      String? status,
       String? dayTitle,
       List<WorkoutExerciseModel> exercises,
       int completedCount,
@@ -75,9 +77,10 @@ class _$DayWorkoutModelCopyWithImpl<$Res, $Val extends DayWorkoutModel>
   @override
   $Res call({
     Object? date = null,
-    Object? dayOfWeek = null,
+    Object? dayOfWeek = freezed,
     Object? hasPlan = null,
     Object? restDay = null,
+    Object? status = freezed,
     Object? dayTitle = freezed,
     Object? exercises = null,
     Object? completedCount = null,
@@ -89,10 +92,10 @@ class _$DayWorkoutModelCopyWithImpl<$Res, $Val extends DayWorkoutModel>
           ? _value.date
           : date // ignore: cast_nullable_to_non_nullable
               as String,
-      dayOfWeek: null == dayOfWeek
+      dayOfWeek: freezed == dayOfWeek
           ? _value.dayOfWeek
           : dayOfWeek // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       hasPlan: null == hasPlan
           ? _value.hasPlan
           : hasPlan // ignore: cast_nullable_to_non_nullable
@@ -101,6 +104,10 @@ class _$DayWorkoutModelCopyWithImpl<$Res, $Val extends DayWorkoutModel>
           ? _value.restDay
           : restDay // ignore: cast_nullable_to_non_nullable
               as bool,
+      status: freezed == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as String?,
       dayTitle: freezed == dayTitle
           ? _value.dayTitle
           : dayTitle // ignore: cast_nullable_to_non_nullable
@@ -135,9 +142,10 @@ abstract class _$$DayWorkoutModelImplCopyWith<$Res>
   @useResult
   $Res call(
       {String date,
-      String dayOfWeek,
+      String? dayOfWeek,
       bool hasPlan,
       bool restDay,
+      String? status,
       String? dayTitle,
       List<WorkoutExerciseModel> exercises,
       int completedCount,
@@ -159,9 +167,10 @@ class __$$DayWorkoutModelImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? date = null,
-    Object? dayOfWeek = null,
+    Object? dayOfWeek = freezed,
     Object? hasPlan = null,
     Object? restDay = null,
+    Object? status = freezed,
     Object? dayTitle = freezed,
     Object? exercises = null,
     Object? completedCount = null,
@@ -173,10 +182,10 @@ class __$$DayWorkoutModelImplCopyWithImpl<$Res>
           ? _value.date
           : date // ignore: cast_nullable_to_non_nullable
               as String,
-      dayOfWeek: null == dayOfWeek
+      dayOfWeek: freezed == dayOfWeek
           ? _value.dayOfWeek
           : dayOfWeek // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       hasPlan: null == hasPlan
           ? _value.hasPlan
           : hasPlan // ignore: cast_nullable_to_non_nullable
@@ -185,6 +194,10 @@ class __$$DayWorkoutModelImplCopyWithImpl<$Res>
           ? _value.restDay
           : restDay // ignore: cast_nullable_to_non_nullable
               as bool,
+      status: freezed == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as String?,
       dayTitle: freezed == dayTitle
           ? _value.dayTitle
           : dayTitle // ignore: cast_nullable_to_non_nullable
@@ -214,9 +227,10 @@ class __$$DayWorkoutModelImplCopyWithImpl<$Res>
 class _$DayWorkoutModelImpl implements _DayWorkoutModel {
   const _$DayWorkoutModelImpl(
       {required this.date,
-      required this.dayOfWeek,
+      this.dayOfWeek,
       this.hasPlan = false,
       this.restDay = false,
+      this.status,
       this.dayTitle,
       final List<WorkoutExerciseModel> exercises = const [],
       this.completedCount = 0,
@@ -230,13 +244,15 @@ class _$DayWorkoutModelImpl implements _DayWorkoutModel {
   @override
   final String date;
   @override
-  final String dayOfWeek;
+  final String? dayOfWeek;
   @override
   @JsonKey()
   final bool hasPlan;
   @override
   @JsonKey()
   final bool restDay;
+  @override
+  final String? status;
   @override
   final String? dayTitle;
   final List<WorkoutExerciseModel> _exercises;
@@ -260,7 +276,7 @@ class _$DayWorkoutModelImpl implements _DayWorkoutModel {
 
   @override
   String toString() {
-    return 'DayWorkoutModel(date: $date, dayOfWeek: $dayOfWeek, hasPlan: $hasPlan, restDay: $restDay, dayTitle: $dayTitle, exercises: $exercises, completedCount: $completedCount, totalCount: $totalCount, progressPercent: $progressPercent)';
+    return 'DayWorkoutModel(date: $date, dayOfWeek: $dayOfWeek, hasPlan: $hasPlan, restDay: $restDay, status: $status, dayTitle: $dayTitle, exercises: $exercises, completedCount: $completedCount, totalCount: $totalCount, progressPercent: $progressPercent)';
   }
 
   @override
@@ -273,6 +289,7 @@ class _$DayWorkoutModelImpl implements _DayWorkoutModel {
                 other.dayOfWeek == dayOfWeek) &&
             (identical(other.hasPlan, hasPlan) || other.hasPlan == hasPlan) &&
             (identical(other.restDay, restDay) || other.restDay == restDay) &&
+            (identical(other.status, status) || other.status == status) &&
             (identical(other.dayTitle, dayTitle) ||
                 other.dayTitle == dayTitle) &&
             const DeepCollectionEquality()
@@ -293,6 +310,7 @@ class _$DayWorkoutModelImpl implements _DayWorkoutModel {
       dayOfWeek,
       hasPlan,
       restDay,
+      status,
       dayTitle,
       const DeepCollectionEquality().hash(_exercises),
       completedCount,
@@ -319,9 +337,10 @@ class _$DayWorkoutModelImpl implements _DayWorkoutModel {
 abstract class _DayWorkoutModel implements DayWorkoutModel {
   const factory _DayWorkoutModel(
       {required final String date,
-      required final String dayOfWeek,
+      final String? dayOfWeek,
       final bool hasPlan,
       final bool restDay,
+      final String? status,
       final String? dayTitle,
       final List<WorkoutExerciseModel> exercises,
       final int completedCount,
@@ -334,11 +353,13 @@ abstract class _DayWorkoutModel implements DayWorkoutModel {
   @override
   String get date;
   @override
-  String get dayOfWeek;
+  String? get dayOfWeek;
   @override
   bool get hasPlan;
   @override
   bool get restDay;
+  @override
+  String? get status;
   @override
   String? get dayTitle;
   @override

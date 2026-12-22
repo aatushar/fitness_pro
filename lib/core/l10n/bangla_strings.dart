@@ -58,6 +58,14 @@ const banglaStrings = <String, String>{
   'Gyms': 'জিম',
   'Reports': 'রিপোর্ট',
   'Notifications': 'নোটিফিকেশন',
+  'Turn on notifications?': 'নোটিফিকেশন চালু করবেন?',
+  'Get workout plan updates and subscription reminders the moment they happen.':
+      'ওয়ার্কআউট প্ল্যান আপডেট আর সাবস্ক্রিপশন রিমাইন্ডার সাথে সাথেই পেয়ে যান।',
+  'Enable notifications to get subscription reminders':
+      'সাবস্ক্রিপশন রিমাইন্ডার পেতে নোটিফিকেশন চালু করুন',
+  'Enable': 'চালু করুন',
+  'Not now': 'এখন না',
+  'Dismiss': 'বন্ধ করুন',
   'Enable browser notifications': 'ব্রাউজার নোটিফিকেশন চালু করুন',
   'Browser notifications enabled': 'ব্রাউজার নোটিফিকেশন চালু হয়েছে',
   'Could not enable browser notifications. Check this site’s notification permission.':
@@ -182,8 +190,7 @@ const banglaStrings = <String, String>{
   'No active subscription': 'কোনো সক্রিয় সাবস্ক্রিপশন নেই',
   'Please pay your Gym subscription fee to keep your access.':
       'প্রবেশাধিকার চালু রাখতে জিমের সাবস্ক্রিপশন ফি পরিশোধ করুন।',
-  'Please pay your Gym subscription fee.':
-      'জিমের সাবস্ক্রিপশন ফি পরিশোধ করুন।',
+  'Please pay your Gym subscription fee.': 'জিমের সাবস্ক্রিপশন ফি পরিশোধ করুন।',
   'No plan yet': 'এখনো কোনো প্ল্যান নেই',
   'Not subscribed': 'সাবস্ক্রাইব করা নেই',
   '✓ Active': '✓ সক্রিয়',
@@ -366,4 +373,29 @@ const banglaStrings = <String, String>{
       'অন্তত একটি workout দিনে একটি exercise যোগ করুন।',
   'Chest': 'বুক', 'Back Exercise': 'পিঠ', 'Legs': 'পা', 'Shoulders': 'কাঁধ',
   'Arms': 'হাত', 'Core': 'কোর', 'Cardio': 'কার্ডিও', 'Full Body': 'পুরো শরীর',
+
+  // ── Exercise library ──
+  'Rest day': 'বিশ্রামের দিন',
+  'Add from library': 'লাইব্রেরি থেকে যোগ করুন',
+  'All Exercises': 'সব Exercise',
+  'Add Exercises': 'Exercise যোগ করুন',
+  'Search exercises': 'Exercise খুঁজুন',
+  'No exercises found.': 'কোনো exercise পাওয়া যায়নি।',
+  'Remove': 'সরান',
+  'Remove exercise?': 'এই exercise সরাবেন?',
+  'Exercise removed.': 'Exercise সরানো হয়েছে।',
+  'Edit Exercise': 'Exercise সম্পাদনা করুন',
+  'Enter the exercise name.': 'Exercise-এর নাম লিখুন।',
+  'Target muscles': 'লক্ষ্য মাংসপেশী',
+  'e.g. Chest, Shoulders, Triceps': 'যেমন: বুক, কাঁধ, ট্রাইসেপস',
+  'Equipment': 'সরঞ্জাম',
+  'e.g. Dumbbell': 'যেমন: ডাম্বেল',
+  'Description': 'বর্ণনা',
+  'Instructions': 'নির্দেশনা',
+  'Safety tips': 'সতর্কতা',
+  'YouTube video link': 'ইউটিউব ভিডিও লিংক',
+  'Image link': 'ছবির লিংক',
+  'Exercise Details': 'Exercise-এর বিবরণ',
+  'Video': 'ভিডিও',
+  'EQUIPMENT': 'সরঞ্জাম',
 };

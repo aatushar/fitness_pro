@@ -1,21 +1,24 @@
 import 'workout_exercise_entity.dart';
 
-/// Order Monday..Sunday for display; matches `java.time.DayOfWeek` names.
-const List<String> kDaysOfWeek = [
-  'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY',
-];
-
-/// The trainer's template for one day of the week (not tied to a date).
+/// One calendar date of the trainer's schedule for a member.
 class WorkoutDayEntity {
-  final String dayOfWeek;
+  final DateTime date;
   final bool restDay;
   final String? dayTitle;
+
+  /// Dated before the plan's `today`: history, not editable.
+  final bool locked;
+  final int completedCount;
+  final int totalCount;
   final List<WorkoutExerciseEntity> exercises;
 
   const WorkoutDayEntity({
-    required this.dayOfWeek,
+    required this.date,
     this.restDay = false,
     this.dayTitle,
+    this.locked = false,
+    this.completedCount = 0,
+    this.totalCount = 0,
     this.exercises = const [],
   });
 
@@ -25,9 +28,12 @@ class WorkoutDayEntity {
     List<WorkoutExerciseEntity>? exercises,
   }) =>
       WorkoutDayEntity(
-        dayOfWeek: dayOfWeek,
+        date: date,
         restDay: restDay ?? this.restDay,
         dayTitle: dayTitle ?? this.dayTitle,
+        locked: locked,
+        completedCount: completedCount,
+        totalCount: totalCount,
         exercises: exercises ?? this.exercises,
       );
 }

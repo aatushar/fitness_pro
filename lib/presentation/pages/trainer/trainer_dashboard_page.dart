@@ -17,6 +17,14 @@ import '../../../core/l10n/app_strings.dart';
 /// Trainer (ROLE_TRAINER) dashboard: the gym's members.
 /// Needs an [AdminUsersCubit] in trainer mode.
 
+const _quickActions = [
+  QuickActionItem(Icons.groups_outlined, 'My Members', AppColors.purple,
+      route: AppRoutes.trainerMembers),
+  QuickActionItem(
+      Icons.sports_gymnastics_rounded, 'All Exercises', AppColors.warning,
+      route: AppRoutes.exercises),
+];
+
 const _navItems = [
   AppNavItem(Icons.grid_view_rounded, 'Home'),
   AppNavItem(Icons.groups_outlined, 'Members'),
@@ -41,11 +49,17 @@ class TrainerDashboardPage extends StatelessWidget {
             context.read<BmiCubit>().load(),
           ]),
           children: [
-            DashboardHeader(roleLabel: 'Trainer'.tr(context), fallbackName: 'Trainer'.tr(context)),
+            DashboardHeader(
+                roleLabel: 'Trainer'.tr(context),
+                fallbackName: 'Trainer'.tr(context)),
             const SizedBox(height: 20),
             const AgeCalculatorCard(),
             const SizedBox(height: 20),
             const BmiCard(),
+            const SizedBox(height: 20),
+            SectionTitle('Quick Actions'.tr(context)),
+            const SizedBox(height: 10),
+            const QuickActionRow(items: _quickActions),
             const SizedBox(height: 20),
             if (state.status == LoadStatus.loading)
               const Padding(
@@ -57,7 +71,8 @@ class TrainerDashboardPage extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 40),
                 child: Center(
                   child: Column(children: [
-                    Text(state.message ?? 'Could not load members.'.tr(context)),
+                    Text(
+                        state.message ?? 'Could not load members.'.tr(context)),
                     TextButton(
                       onPressed: () => context.read<AdminUsersCubit>().load(),
                       child: Text('Try again'.tr(context)),
@@ -71,7 +86,8 @@ class TrainerDashboardPage extends StatelessWidget {
                 child: HeroFigure(
                   caption: 'GYM MEMBERS'.tr(context),
                   value: '${members.length}',
-                  note: AppStrings.t(context, '$active active', '$active জন সক্রিয়'),
+                  note: AppStrings.t(
+                      context, '$active active', '$active জন সক্রিয়'),
                 ),
               ),
               const SizedBox(height: 20),
@@ -81,13 +97,16 @@ class TrainerDashboardPage extends StatelessWidget {
               for (final m in members.take(8))
                 DashboardListTile(
                   leading: InitialsAvatar(
-                    initials: m.username.isEmpty ? '?' : m.username[0].toUpperCase(),
+                    initials:
+                        m.username.isEmpty ? '?' : m.username[0].toUpperCase(),
                     color: AppColors.purple,
                   ),
                   title: m.username,
                   subtitle: m.email,
                   trailing: StatusChip(
-                    label: m.isActive ? 'Active'.tr(context) : 'Inactive'.tr(context),
+                    label: m.isActive
+                        ? 'Active'.tr(context)
+                        : 'Inactive'.tr(context),
                     tone: m.isActive ? ChipTone.success : ChipTone.danger,
                   ),
                 ),

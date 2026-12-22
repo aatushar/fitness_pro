@@ -1,6 +1,6 @@
 import '../repositories/workout_repository.dart';
 
-/// Trainer: removes a member's workout plan entirely.
+/// Trainer: ends a member's schedule today; completed history stays.
 class DeleteMemberWorkoutPlanUseCase {
   final WorkoutRepository _repo;
   DeleteMemberWorkoutPlanUseCase(this._repo);

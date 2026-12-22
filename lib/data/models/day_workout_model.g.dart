@@ -10,9 +10,10 @@ _$DayWorkoutModelImpl _$$DayWorkoutModelImplFromJson(
         Map<String, dynamic> json) =>
     _$DayWorkoutModelImpl(
       date: json['date'] as String,
-      dayOfWeek: json['dayOfWeek'] as String,
+      dayOfWeek: json['dayOfWeek'] as String?,
       hasPlan: json['hasPlan'] as bool? ?? false,
       restDay: json['restDay'] as bool? ?? false,
+      status: json['status'] as String?,
       dayTitle: json['dayTitle'] as String?,
       exercises: (json['exercises'] as List<dynamic>?)
               ?.map((e) =>
@@ -31,6 +32,7 @@ Map<String, dynamic> _$$DayWorkoutModelImplToJson(
       'dayOfWeek': instance.dayOfWeek,
       'hasPlan': instance.hasPlan,
       'restDay': instance.restDay,
+      'status': instance.status,
       'dayTitle': instance.dayTitle,
       'exercises': instance.exercises,
       'completedCount': instance.completedCount,

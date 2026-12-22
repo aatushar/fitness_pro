@@ -15,16 +15,24 @@ import '../../presentation/blocs/profile/profile_bloc.dart';
 import '../../presentation/blocs/profile/profile_event.dart';
 import '../../presentation/blocs/age/age_cubit.dart';
 import '../../presentation/blocs/bmi/bmi_cubit.dart';
+import '../../presentation/blocs/exercise/exercise_form_cubit.dart';
+import '../../presentation/blocs/exercise/exercise_library_cubit.dart';
 import '../../presentation/blocs/subscription/member_fees_cubit.dart';
 import '../../presentation/blocs/subscription/my_subscription_cubit.dart';
+import '../../presentation/blocs/workout/my_workout_plan_cubit.dart';
 import '../../presentation/blocs/workout/weekly_workout_cubit.dart';
 import '../../presentation/blocs/workout/workout_plan_editor_cubit.dart';
+import '../../domain/entities/exercise_entity.dart';
+import '../../domain/entities/workout_exercise_entity.dart';
 import '../../presentation/pages/admin/admin_gyms_page.dart';
 import '../../presentation/pages/admin/managed_users_page.dart';
 import '../../presentation/pages/auth/signin_page.dart';
 import '../../presentation/pages/auth/signup_page.dart';
 import '../../presentation/pages/billing/pay_bill_page.dart';
 import '../../presentation/pages/dashboard/dashboard_page.dart';
+import '../../presentation/pages/exercises/exercise_details_page.dart';
+import '../../presentation/pages/exercises/exercise_form_page.dart';
+import '../../presentation/pages/exercises/exercise_library_page.dart';
 import '../../presentation/pages/member/member_dashboard_page.dart';
 import '../../presentation/pages/notifications/notifications_page.dart';
 import '../../presentation/pages/owner/owner_dashboard_page.dart';
@@ -32,7 +40,7 @@ import '../../presentation/pages/profile/profile_page.dart';
 import '../../presentation/pages/subscriptions/member_subscriptions_page.dart';
 import '../../presentation/pages/trainer/trainer_dashboard_page.dart';
 import '../../presentation/pages/welcome/welcome_page.dart';
-import '../../presentation/pages/workout/weekly_workout_page.dart';
+import '../../presentation/pages/workout/my_workout_plan_page.dart';
 import '../../presentation/pages/workout/workout_plan_editor_page.dart';
 import '../../presentation/splash/splash_page.dart';
 import 'app_routes.dart';
@@ -45,7 +53,7 @@ class AppRouter {
   /// roles gets the highest one: OWNER > MANAGER (admin) > TRAINER >
   /// everyone else (ROLE_USER = gym member).
   static String homeForRoles(List<String> roles) {
-    if (roles.contains('ROLE_OWNER'))   return AppRoutes.ownerDashboard;
+    if (roles.contains('ROLE_OWNER')) return AppRoutes.ownerDashboard;
     if (roles.contains('ROLE_MANAGER')) return AppRoutes.dashboard;
     if (roles.contains('ROLE_TRAINER')) return AppRoutes.trainerDashboard;
     return AppRoutes.memberDashboard;
@@ -95,15 +103,14 @@ class AppRouter {
       roles: await tokenStorage.getRoles(),
     ),
     routes: [
-      GoRoute(path: AppRoutes.splash,
-          builder: (_, __) => const SplashPage()),
-      GoRoute(path: AppRoutes.signin,
-          builder: (_, __) => const SigninPage()),
-      GoRoute(path: AppRoutes.signup,
+      GoRoute(path: AppRoutes.splash, builder: (_, __) => const SplashPage()),
+      GoRoute(path: AppRoutes.signin, builder: (_, __) => const SigninPage()),
+      GoRoute(
+          path: AppRoutes.signup,
           builder: (_, __) => BlocProvider(
-            create: (_) => sl<GymOptionsCubit>()..load(),
-            child: const SignupPage(),
-          )),
+                create: (_) => sl<GymOptionsCubit>()..load(),
+                child: const SignupPage(),
+              )),
       _dashboardRoute(AppRoutes.ownerDashboard, const OwnerDashboardPage()),
       _dashboardRoute(
         AppRoutes.dashboard,
@@ -119,7 +126,8 @@ class AppRouter {
         const TrainerDashboardPage(),
         extraProviders: [
           BlocProvider<AdminUsersCubit>(
-            create: (_) => sl<AdminUsersCubit>(instanceName: 'trainerMembers')..load(),
+            create: (_) =>
+                sl<AdminUsersCubit>(instanceName: 'trainerMembers')..load(),
           ),
         ],
       ),
@@ -166,7 +174,8 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.trainerMembers,
         builder: (_, __) => BlocProvider(
-          create: (_) => sl<AdminUsersCubit>(instanceName: 'trainerMembers')..load(),
+          create: (_) =>
+              sl<AdminUsersCubit>(instanceName: 'trainerMembers')..load(),
           child: const ManagedUsersPage(manage: false),
         ),
       ),
@@ -201,8 +210,8 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.myWorkoutPlan,
         builder: (_, __) => BlocProvider(
-          create: (_) => sl<WeeklyWorkoutCubit>()..load(),
-          child: const WeeklyWorkoutPage(),
+          create: (_) => sl<MyWorkoutPlanCubit>()..load(),
+          child: const MyWorkoutPlanPage(),
         ),
       ),
       GoRoute(
@@ -214,7 +223,41 @@ class AppRouter {
           return BlocProvider(
             create: (_) => sl<WorkoutPlanEditorCubit>()
               ..load(memberId: memberId, memberName: memberName),
-            child: WorkoutPlanEditorPage(memberId: memberId, memberName: memberName),
+            child: WorkoutPlanEditorPage(
+                memberId: memberId, memberName: memberName),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.exercises,
+        builder: (_, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? const {};
+          final selectionMode = extra['selectionMode'] as bool? ?? false;
+          return BlocProvider(
+            create: (_) => sl<ExerciseLibraryCubit>()..load(),
+            child: ExerciseLibraryPage(selectionMode: selectionMode),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.exerciseForm,
+        builder: (_, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? const {};
+          return BlocProvider(
+            create: (_) => sl<ExerciseFormCubit>(),
+            child: ExerciseFormPage(
+                existing: extra['exercise'] as ExerciseEntity?),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.exerciseDetails,
+        builder: (_, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? const {};
+          return ExerciseDetailsPage(
+            exercise: extra['exercise'] as ExerciseEntity?,
+            exerciseId: extra['exerciseId'] as int?,
+            scheduled: extra['scheduled'] as WorkoutExerciseEntity?,
           );
         },
       ),

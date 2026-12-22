@@ -23,10 +23,15 @@ import 'package:fitness_pro/domain/entities/user_entity.dart';
 import 'package:fitness_pro/domain/repositories/auth_repository.dart';
 import 'package:fitness_pro/domain/repositories/profile_repository.dart';
 import 'package:fitness_pro/domain/entities/day_workout_entity.dart';
+import 'package:fitness_pro/domain/entities/exercise_entity.dart';
+import 'package:fitness_pro/domain/entities/member_workout_progress_entity.dart';
+import 'package:fitness_pro/domain/entities/month_workout_entity.dart';
 import 'package:fitness_pro/domain/entities/week_workout_entity.dart';
 import 'package:fitness_pro/domain/entities/workout_day_entity.dart';
 import 'package:fitness_pro/domain/entities/workout_exercise_entity.dart';
 import 'package:fitness_pro/domain/entities/workout_plan_entity.dart';
+import 'package:fitness_pro/domain/entities/workout_progress_entity.dart';
+import 'package:fitness_pro/domain/repositories/exercise_repository.dart';
 import 'package:fitness_pro/domain/repositories/workout_repository.dart';
 
 const testUser = UserEntity(
@@ -441,17 +446,9 @@ final testWorkoutWeek = WeekWorkoutEntity(
     for (var i = 0; i < 7; i++)
       DayWorkoutEntity(
         date: DateTime(2026, 12, 14 + i),
-        dayOfWeek: const [
-          'MONDAY',
-          'TUESDAY',
-          'WEDNESDAY',
-          'THURSDAY',
-          'FRIDAY',
-          'SATURDAY',
-          'SUNDAY',
-        ][i],
         hasPlan: true,
         restDay: i == 6,
+        status: i == 6 ? WorkoutDayStatus.rest : WorkoutDayStatus.workout,
         dayTitle: i == 6 ? null : 'Day ${i + 1}',
         exercises: i == 6
             ? const []
@@ -482,35 +479,150 @@ final testWorkoutPlan = WorkoutPlanEntity(
   memberId: 1,
   memberName: 'Test Member',
   title: 'Strength Builder',
+  startDate: DateTime(2026, 12, 1),
+  endDate: DateTime(2026, 12, 31),
+  today: DateTime(2026, 12, 14),
   days: [
-    for (final d in kDaysOfWeek)
+    for (var i = 0; i < 7; i++)
       WorkoutDayEntity(
-        dayOfWeek: d,
-        restDay: d == 'SUNDAY',
-        dayTitle: d == 'SUNDAY' ? null : 'Workout',
-        exercises: d == 'SUNDAY'
+        date: DateTime(2026, 12, 14 + i),
+        restDay: i == 6,
+        dayTitle: i == 6 ? null : 'Workout',
+        completedCount: i == 0 ? 1 : 0,
+        totalCount: i == 6 ? 0 : 1,
+        exercises: i == 6
             ? const []
-            : const [
+            : [
                 WorkoutExerciseEntity(
-                    exerciseId: 1,
+                    exerciseId: 100 + i,
+                    libraryExerciseId: 1,
                     name: 'Bench Press',
                     muscleGroup: 'Chest',
+                    equipment: 'Barbell',
                     sets: 4,
-                    reps: '12'),
+                    reps: '12',
+                    completed: i == 0),
               ],
       ),
   ],
 );
 
+WorkoutProgressPeriod _period(int completed, int total) =>
+    WorkoutProgressPeriod(
+      from: DateTime(2026, 12, 1),
+      to: DateTime(2026, 12, 31),
+      completed: completed,
+      total: total,
+      percent: total == 0 ? 0 : (completed * 100) ~/ total,
+    );
+
+final testWorkoutProgress = WorkoutProgressEntity(
+  date: DateTime(2026, 12, 14),
+  day: _period(1, 1),
+  week: _period(3, 6),
+  month: _period(5, 26),
+  totalScheduled: 26,
+  totalCompleted: 5,
+  totalPending: 21,
+  missed: 2,
+);
+
+final testWorkoutMonthDays = [
+  for (var i = 0; i < 7; i++)
+    DayWorkoutEntity(
+      date: DateTime(2026, 12, 14 + i),
+      hasPlan: true,
+      restDay: i == 6,
+      status: i == 6 ? WorkoutDayStatus.rest : WorkoutDayStatus.workout,
+      dayTitle: i == 6 ? null : 'Workout',
+      completedCount: i == 0 ? 1 : 0,
+      totalCount: i == 6 ? 0 : 1,
+      exercises: i == 6
+          ? const []
+          : [
+              WorkoutExerciseEntity(
+                  exerciseId: 100 + i,
+                  libraryExerciseId: 1,
+                  name: 'Bench Press',
+                  muscleGroup: 'Chest',
+                  equipment: 'Barbell',
+                  sets: 4,
+                  reps: '12',
+                  completed: i == 0),
+            ],
+    ),
+];
+
+final testWorkoutMonth = MonthWorkoutEntity(
+  hasPlan: true,
+  planTitle: 'Strength Builder',
+  planStartDate: DateTime(2026, 12, 1),
+  planEndDate: DateTime(2026, 12, 31),
+  monthStart: DateTime(2026, 12, 1),
+  monthEnd: DateTime(2026, 12, 31),
+  today: DateTime(2026, 12, 14),
+  days: testWorkoutMonthDays,
+  progress: testWorkoutProgress,
+);
+
 class FakeWorkoutRepository implements WorkoutRepository {
   Object? error;
   WeekWorkoutEntity week = testWorkoutWeek;
+  MonthWorkoutEntity month = testWorkoutMonth;
+  WorkoutProgressEntity progress = testWorkoutProgress;
   WorkoutPlanEntity? memberPlan;
+  List<MemberWorkoutProgressEntity> membersProgress = const [];
 
   @override
   Future<WeekWorkoutEntity> getMyWeek({DateTime? date}) async {
     if (error != null) throw error!;
     return week;
+  }
+
+  @override
+  Future<DayWorkoutEntity> getMyDay({DateTime? date}) async {
+    if (error != null) throw error!;
+    return week.days.first;
+  }
+
+  DateTime? lastRequestedMonth;
+
+  @override
+  Future<MonthWorkoutEntity> getMyMonth({DateTime? month}) async {
+    lastRequestedMonth = month;
+    if (error != null) throw error!;
+    if (month == null) return this.month;
+    final start = DateTime(month.year, month.month, 1);
+    final end = DateTime(month.year, month.month + 1, 0);
+    return MonthWorkoutEntity(
+      hasPlan: this.month.hasPlan,
+      planTitle: this.month.planTitle,
+      planStartDate: this.month.planStartDate,
+      planEndDate: this.month.planEndDate,
+      monthStart: start,
+      monthEnd: end,
+      today: this.month.today,
+      days: this.month.days,
+      progress: this.month.progress,
+    );
+  }
+
+  @override
+  Future<WorkoutProgressEntity> getMyProgress({DateTime? date}) async {
+    if (error != null) throw error!;
+    return progress;
+  }
+
+  @override
+  Future<DayWorkoutEntity> completeExercise(int exerciseId) async {
+    if (error != null) throw error!;
+    return week.days.first;
+  }
+
+  @override
+  Future<DayWorkoutEntity> uncompleteExercise(int exerciseId) async {
+    if (error != null) throw error!;
+    return week.days.first;
   }
 
   @override
@@ -526,12 +638,91 @@ class FakeWorkoutRepository implements WorkoutRepository {
   }
 
   @override
-  Future<WorkoutPlanEntity?> getMemberPlan(int memberId) async => memberPlan;
+  Future<WorkoutPlanEntity?> getMemberPlan(int memberId) async {
+    if (error != null) throw error!;
+    return memberPlan;
+  }
 
   @override
-  Future<WorkoutPlanEntity> saveMemberPlan(WorkoutPlanEntity plan) async =>
-      plan;
+  Future<WorkoutPlanEntity> saveMemberPlan(WorkoutPlanEntity plan) async {
+    if (error != null) throw error!;
+    memberPlan = plan;
+    return plan;
+  }
 
   @override
-  Future<void> deleteMemberPlan(int memberId) async {}
+  Future<void> deleteMemberPlan(int memberId) async {
+    if (error != null) throw error!;
+    memberPlan = null;
+  }
+
+  @override
+  Future<WorkoutProgressEntity> getMemberProgress(int memberId,
+      {DateTime? date}) async {
+    if (error != null) throw error!;
+    return progress;
+  }
+
+  @override
+  Future<List<MemberWorkoutProgressEntity>> getMembersProgress(
+      {DateTime? date}) async {
+    if (error != null) throw error!;
+    return membersProgress;
+  }
+}
+
+final testExercise = ExerciseEntity(
+  id: 1,
+  name: 'Bench Press',
+  muscleGroup: 'Chest',
+  targetMuscles: 'Chest, Shoulders, Triceps',
+  equipment: 'Barbell',
+  description: 'The classic compound lift for upper-body pushing strength.',
+  instructions: const [
+    'Lie on a flat bench.',
+    'Lower the bar to your chest.',
+    'Press back up.'
+  ],
+  safetyTips: const ['Use a spotter when lifting heavy.'],
+  youtubeUrl: 'https://www.youtube.com/watch?v=rT7DgCr-3pg',
+  youtubeVideoId: 'rT7DgCr-3pg',
+  custom: false,
+  editable: true,
+);
+
+class FakeExerciseRepository implements ExerciseRepository {
+  Object? error;
+  List<ExerciseEntity> exercises = [testExercise];
+
+  @override
+  Future<List<ExerciseEntity>> list(
+      {String? search, String? muscleGroup}) async {
+    if (error != null) throw error!;
+    return exercises;
+  }
+
+  @override
+  Future<ExerciseEntity> get(int id) async {
+    if (error != null) throw error!;
+    return exercises.firstWhere((e) => e.id == id, orElse: () => testExercise);
+  }
+
+  @override
+  Future<ExerciseEntity> create(ExerciseEntity exercise) async {
+    if (error != null) throw error!;
+    exercises = [...exercises, exercise];
+    return exercise;
+  }
+
+  @override
+  Future<ExerciseEntity> update(ExerciseEntity exercise) async {
+    if (error != null) throw error!;
+    return exercise;
+  }
+
+  @override
+  Future<void> delete(int id) async {
+    if (error != null) throw error!;
+    exercises = exercises.where((e) => e.id != id).toList();
+  }
 }

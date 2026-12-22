@@ -26,6 +26,9 @@ const _quickActions = [
       route: AppRoutes.adminUsers),
   QuickActionItem(Icons.fitness_center_rounded, 'Gyms', AppColors.success,
       route: AppRoutes.adminGyms),
+  QuickActionItem(
+      Icons.sports_gymnastics_rounded, 'All Exercises', AppColors.warning,
+      route: AppRoutes.exercises),
 ];
 
 const _navItems = [
@@ -52,7 +55,8 @@ class DashboardPage extends StatelessWidget {
           ]),
           children: [
             DashboardHeader(
-                roleLabel: 'Admin · Gym Manager'.tr(context), fallbackName: 'Admin'.tr(context)),
+                roleLabel: 'Admin · Gym Manager'.tr(context),
+                fallbackName: 'Admin'.tr(context)),
             const SizedBox(height: 20),
             const AgeCalculatorCard(),
             const SizedBox(height: 20),
@@ -63,9 +67,11 @@ class DashboardPage extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 40),
                 child: Center(
                   child: Column(children: [
-                    Text(state.message ?? 'Could not load the dashboard.'.tr(context)),
+                    Text(state.message ??
+                        'Could not load the dashboard.'.tr(context)),
                     TextButton(
-                      onPressed: () => context.read<AdminDashboardCubit>().load(),
+                      onPressed: () =>
+                          context.read<AdminDashboardCubit>().load(),
                       child: Text('Try again'.tr(context)),
                     ),
                   ]),
@@ -87,17 +93,21 @@ class DashboardPage extends StatelessWidget {
               const SizedBox(height: 20),
               SectionTitle('Recent Members'.tr(context)),
               const SizedBox(height: 10),
-              if (state.recentMembers.isEmpty) Text('No members yet.'.tr(context)),
+              if (state.recentMembers.isEmpty)
+                Text('No members yet.'.tr(context)),
               for (final m in state.recentMembers)
                 DashboardListTile(
                   leading: InitialsAvatar(
-                    initials: m.username.isEmpty ? '?' : m.username[0].toUpperCase(),
+                    initials:
+                        m.username.isEmpty ? '?' : m.username[0].toUpperCase(),
                     color: AppColors.purple,
                   ),
                   title: m.username,
                   subtitle: m.email,
                   trailing: StatusChip(
-                    label: m.isActive ? 'Active'.tr(context) : 'Inactive'.tr(context),
+                    label: m.isActive
+                        ? 'Active'.tr(context)
+                        : 'Inactive'.tr(context),
                     tone: m.isActive ? ChipTone.success : ChipTone.danger,
                   ),
                 ),
@@ -111,12 +121,15 @@ class DashboardPage extends StatelessWidget {
   static List<StatItem> _stats(AdminDashboardEntity d) => [
         StatItem(Icons.people_outline_rounded, AppColors.purple,
             '${d.totalMembers}', 'Total Members'),
-        StatItem(Icons.sports_outlined, AppColors.info,
-            '${d.totalTrainers}', 'Trainers'),
-        StatItem(Icons.payment_rounded, AppColors.warning,
+        StatItem(Icons.sports_outlined, AppColors.info, '${d.totalTrainers}',
+            'Trainers'),
+        StatItem(
+            Icons.payment_rounded,
+            AppColors.warning,
             '${d.subscriptions.expired + d.subscriptions.expiringSoon}',
             'Due Payments',
-            trend: '↓ Expired or ending soon', up: false),
+            trend: '↓ Expired or ending soon',
+            up: false),
         StatItem(Icons.fitness_center_rounded, AppColors.success,
             '${d.totalGyms}', 'Gyms'),
       ];
@@ -133,8 +146,12 @@ class _RevenueCard extends StatelessWidget {
       child: HeroFigure(
         caption: 'COLLECTED THIS MONTH'.tr(context),
         value: '৳ ${s.collectedThisMonth.toStringAsFixed(0)}',
-        note: AppStrings.t(context, '${s.active} active · ${s.expired} expired members', '${s.active} সক্রিয় · ${s.expired} জনের মেয়াদ শেষ'),
-        badge: AppStrings.t(context, '${s.notSubscribed} without a plan', '${s.notSubscribed} জনের প্ল্যান নেই'),
+        note: AppStrings.t(
+            context,
+            '${s.active} active · ${s.expired} expired members',
+            '${s.active} সক্রিয় · ${s.expired} জনের মেয়াদ শেষ'),
+        badge: AppStrings.t(context, '${s.notSubscribed} without a plan',
+            '${s.notSubscribed} জনের প্ল্যান নেই'),
       ),
     );
   }

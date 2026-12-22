@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/di/injection.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/storage/notification_prompt_storage.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../blocs/auth/auth_bloc.dart';
@@ -54,9 +58,15 @@ class _SigninPageState extends State<SigninPage> {
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (ctx, state) {
           if (state is SigninSuccess) {
+            final next = AppRouter.homeForRoles(state.user.roles);
+            // So the member dashboard can show the one-time "enable
+            // notifications" prompt right after this sign-in, not on every
+            // app resume with an already-saved session.
+            if (next == AppRoutes.memberDashboard) {
+              unawaited(sl<NotificationPromptStorage>().markJustSignedIn());
+            }
             // The gym welcome animation plays, then the dashboard opens.
-            ctx.go(AppRoutes.welcome,
-                extra: AppRouter.homeForRoles(state.user.roles));
+            ctx.go(AppRoutes.welcome, extra: next);
           }
           if (state is AuthFailure) {
             ScaffoldMessenger.of(ctx).showSnackBar(

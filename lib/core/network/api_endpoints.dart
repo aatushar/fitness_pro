@@ -1,50 +1,81 @@
+import 'package:flutter/foundation.dart';
+
 class ApiEndpoints {
   ApiEndpoints._();
 
-  /// Uses the live AWS backend by default for run and release builds.
-  /// Override for local development when needed:
-  ///   flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
-  static const baseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'https://headphone.pro.bd',
-  );
+  /// Local backend address, picked for whichever platform this build runs
+  /// on, so `flutter run -d chrome` and an Android emulator both reach it
+  /// with no extra setup. Override anytime (e.g. for a real phone on the
+  /// same Wi-Fi, or the live server) with:
+  ///   flutter run --dart-define=API_BASE_URL=http://192.168.x.x:8080
+  static const _override = String.fromEnvironment('API_BASE_URL');
 
-  static const signup  = '$baseUrl/api/auth/signup';
-  static const signin  = '$baseUrl/api/auth/signin';
-  static const signout = '$baseUrl/api/auth/signout';
-  static const refreshToken = '$baseUrl/api/auth/refresh-token';
-  static const profile = '$baseUrl/api/profile';
-  static const changePassword = '$baseUrl/api/profile/change-password';
-  static const addresses = '$baseUrl/api/addresses';
+  static String get baseUrl {
+    if (_override.isNotEmpty) return _override;
+    if (kIsWeb) return 'http://localhost:8080';
+    // Android emulator maps 10.0.2.2 to the host machine; a real device
+    // needs --dart-define=API_BASE_URL with the host's LAN IP instead.
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return 'http://10.0.2.2:8080';
+    }
+    // iOS simulator and desktop share the host's own network.
+    return 'http://localhost:8080';
+  }
+
+  static String get signup => '$baseUrl/api/auth/signup';
+  static String get signin => '$baseUrl/api/auth/signin';
+  static String get signout => '$baseUrl/api/auth/signout';
+  static String get refreshToken => '$baseUrl/api/auth/refresh-token';
+  static String get profile => '$baseUrl/api/profile';
+  static String get changePassword => '$baseUrl/api/profile/change-password';
+  static String get addresses => '$baseUrl/api/addresses';
 
   // Gyms, user management, dashboards
-  static const publicGyms     = '$baseUrl/api/public/gyms/dropdown';
-  static const adminGyms      = '$baseUrl/api/admin/gyms';
-  static const adminUsers     = '$baseUrl/api/admin/users';
-  static const adminDashboard = '$baseUrl/api/admin/dashboard';
-  static const trainerMembers = '$baseUrl/api/trainer/members';
+  static String get publicGyms => '$baseUrl/api/public/gyms/dropdown';
+  static String get adminGyms => '$baseUrl/api/admin/gyms';
+  static String get adminUsers => '$baseUrl/api/admin/users';
+  static String get adminDashboard => '$baseUrl/api/admin/dashboard';
+  static String get trainerMembers => '$baseUrl/api/trainer/members';
 
   // Gym subscription fees
-  static const mySubscription            = '$baseUrl/api/member/subscription';
-  static const adminSubscriptions        = '$baseUrl/api/admin/subscriptions';
-  static const adminSubscriptionMembers  = '$baseUrl/api/admin/subscriptions/members';
-  static const adminSubscriptionSummary  = '$baseUrl/api/admin/subscriptions/summary';
-  static const notifications             = '$baseUrl/api/notifications';
+  static String get mySubscription => '$baseUrl/api/member/subscription';
+  static String get adminSubscriptions => '$baseUrl/api/admin/subscriptions';
+  static String get adminSubscriptionMembers =>
+      '$baseUrl/api/admin/subscriptions/members';
+  static String get adminSubscriptionSummary =>
+      '$baseUrl/api/admin/subscriptions/summary';
+  static String get notifications => '$baseUrl/api/notifications';
 
   // Age calculator: the user's saved birth date/time (any role)
-  static const ageCalculator = '$baseUrl/api/age-calculator';
+  static String get ageCalculator => '$baseUrl/api/age-calculator';
 
   // BMI readings and history (any role)
-  static const bmi = '$baseUrl/api/bmi';
+  static String get bmi => '$baseUrl/api/bmi';
 
   // Pay Bill: member-initiated online payment (bKash/Nagad/card via ShurjoPay)
-  static const payBill = '$baseUrl/api/member/billing/pay';
+  static String get payBill => '$baseUrl/api/member/billing/pay';
 
-  // Workout plans: trainer builds a member's weekly plan; the member views it
-  // and ticks off exercises day by day.
-  static const myWorkoutWeek = '$baseUrl/api/member/workout-plan/week';
+  // Workout plans: trainer builds a member's dated schedule; the member views
+  // it and ticks off exercises day by day.
+  static String get myWorkoutWeek => '$baseUrl/api/member/workout-plan/week';
+  static String get myWorkoutDay => '$baseUrl/api/member/workout-plan/day';
+  static String get myWorkoutMonth => '$baseUrl/api/member/workout-plan/month';
+  static String get myWorkoutProgress =>
+      '$baseUrl/api/member/workout-plan/progress';
   static String toggleWorkoutExercise(int exerciseId) =>
       '$baseUrl/api/member/workout-plan/exercises/$exerciseId/toggle';
+  static String workoutExerciseCompletion(int exerciseId) =>
+      '$baseUrl/api/member/workout-plan/exercises/$exerciseId/completion';
   static String trainerWorkoutPlan(int memberId) =>
       '$baseUrl/api/trainer/workout-plans/$memberId';
+  static String trainerMemberWorkoutProgress(int memberId) =>
+      '$baseUrl/api/trainer/workout-plans/$memberId/progress';
+  static String get trainerWorkoutProgress =>
+      '$baseUrl/api/trainer/workout-progress';
+
+  // Exercise library: shared built-ins plus each gym's own exercises.
+  static String get exercises => '$baseUrl/api/exercises';
+  static String exercise(int id) => '$baseUrl/api/exercises/$id';
+  static String get trainerExercises => '$baseUrl/api/trainer/exercises';
+  static String trainerExercise(int id) => '$baseUrl/api/trainer/exercises/$id';
 }

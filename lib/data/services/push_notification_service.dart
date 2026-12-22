@@ -15,7 +15,7 @@ import 'browser_notifications_stub.dart'
 import 'local_reminder_scheduler.dart';
 
 class PushNotificationService with WidgetsBindingObserver {
-  static const _endpoint = '${ApiEndpoints.notifications}/devices';
+  static String get _endpoint => '${ApiEndpoints.notifications}/devices';
   static const _webVapidKey = String.fromEnvironment(
     'FIREBASE_WEB_VAPID_KEY',
     defaultValue:
@@ -47,6 +47,20 @@ class PushNotificationService with WidgetsBindingObserver {
   bool get canEnableBrowserNotifications => kIsWeb && _supported;
   bool get browserNotificationsEnabled =>
       canEnableBrowserNotifications && _registeredToken != null;
+
+  /// Whether notifications are currently allowed, without prompting. True on
+  /// platforms that don't support push (there's nothing to enable) or if the
+  /// status can't be read (e.g. Firebase not ready yet).
+  Future<bool> get isAuthorized async {
+    if (!_supported) return true;
+    try {
+      final settings = await FirebaseMessaging.instance.getNotificationSettings();
+      return settings.authorizationStatus == AuthorizationStatus.authorized ||
+          settings.authorizationStatus == AuthorizationStatus.provisional;
+    } catch (_) {
+      return true;
+    }
+  }
 
   Future<bool> enableBrowserNotifications() async {
     if (!canEnableBrowserNotifications ||

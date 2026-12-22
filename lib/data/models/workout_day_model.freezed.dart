@@ -20,9 +20,13 @@ WorkoutDayModel _$WorkoutDayModelFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$WorkoutDayModel {
-  String get dayOfWeek => throw _privateConstructorUsedError;
+  String get date => throw _privateConstructorUsedError;
+  String? get dayOfWeek => throw _privateConstructorUsedError;
   bool get restDay => throw _privateConstructorUsedError;
   String? get dayTitle => throw _privateConstructorUsedError;
+  bool get locked => throw _privateConstructorUsedError;
+  int get completedCount => throw _privateConstructorUsedError;
+  int get totalCount => throw _privateConstructorUsedError;
   List<WorkoutExerciseModel> get exercises =>
       throw _privateConstructorUsedError;
 
@@ -43,9 +47,13 @@ abstract class $WorkoutDayModelCopyWith<$Res> {
       _$WorkoutDayModelCopyWithImpl<$Res, WorkoutDayModel>;
   @useResult
   $Res call(
-      {String dayOfWeek,
+      {String date,
+      String? dayOfWeek,
       bool restDay,
       String? dayTitle,
+      bool locked,
+      int completedCount,
+      int totalCount,
       List<WorkoutExerciseModel> exercises});
 }
 
@@ -64,16 +72,24 @@ class _$WorkoutDayModelCopyWithImpl<$Res, $Val extends WorkoutDayModel>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? dayOfWeek = null,
+    Object? date = null,
+    Object? dayOfWeek = freezed,
     Object? restDay = null,
     Object? dayTitle = freezed,
+    Object? locked = null,
+    Object? completedCount = null,
+    Object? totalCount = null,
     Object? exercises = null,
   }) {
     return _then(_value.copyWith(
-      dayOfWeek: null == dayOfWeek
+      date: null == date
+          ? _value.date
+          : date // ignore: cast_nullable_to_non_nullable
+              as String,
+      dayOfWeek: freezed == dayOfWeek
           ? _value.dayOfWeek
           : dayOfWeek // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       restDay: null == restDay
           ? _value.restDay
           : restDay // ignore: cast_nullable_to_non_nullable
@@ -82,6 +98,18 @@ class _$WorkoutDayModelCopyWithImpl<$Res, $Val extends WorkoutDayModel>
           ? _value.dayTitle
           : dayTitle // ignore: cast_nullable_to_non_nullable
               as String?,
+      locked: null == locked
+          ? _value.locked
+          : locked // ignore: cast_nullable_to_non_nullable
+              as bool,
+      completedCount: null == completedCount
+          ? _value.completedCount
+          : completedCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalCount: null == totalCount
+          ? _value.totalCount
+          : totalCount // ignore: cast_nullable_to_non_nullable
+              as int,
       exercises: null == exercises
           ? _value.exercises
           : exercises // ignore: cast_nullable_to_non_nullable
@@ -99,9 +127,13 @@ abstract class _$$WorkoutDayModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {String dayOfWeek,
+      {String date,
+      String? dayOfWeek,
       bool restDay,
       String? dayTitle,
+      bool locked,
+      int completedCount,
+      int totalCount,
       List<WorkoutExerciseModel> exercises});
 }
 
@@ -118,16 +150,24 @@ class __$$WorkoutDayModelImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? dayOfWeek = null,
+    Object? date = null,
+    Object? dayOfWeek = freezed,
     Object? restDay = null,
     Object? dayTitle = freezed,
+    Object? locked = null,
+    Object? completedCount = null,
+    Object? totalCount = null,
     Object? exercises = null,
   }) {
     return _then(_$WorkoutDayModelImpl(
-      dayOfWeek: null == dayOfWeek
+      date: null == date
+          ? _value.date
+          : date // ignore: cast_nullable_to_non_nullable
+              as String,
+      dayOfWeek: freezed == dayOfWeek
           ? _value.dayOfWeek
           : dayOfWeek // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       restDay: null == restDay
           ? _value.restDay
           : restDay // ignore: cast_nullable_to_non_nullable
@@ -136,6 +176,18 @@ class __$$WorkoutDayModelImplCopyWithImpl<$Res>
           ? _value.dayTitle
           : dayTitle // ignore: cast_nullable_to_non_nullable
               as String?,
+      locked: null == locked
+          ? _value.locked
+          : locked // ignore: cast_nullable_to_non_nullable
+              as bool,
+      completedCount: null == completedCount
+          ? _value.completedCount
+          : completedCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalCount: null == totalCount
+          ? _value.totalCount
+          : totalCount // ignore: cast_nullable_to_non_nullable
+              as int,
       exercises: null == exercises
           ? _value._exercises
           : exercises // ignore: cast_nullable_to_non_nullable
@@ -148,9 +200,13 @@ class __$$WorkoutDayModelImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$WorkoutDayModelImpl implements _WorkoutDayModel {
   const _$WorkoutDayModelImpl(
-      {required this.dayOfWeek,
+      {required this.date,
+      this.dayOfWeek,
       this.restDay = false,
       this.dayTitle,
+      this.locked = false,
+      this.completedCount = 0,
+      this.totalCount = 0,
       final List<WorkoutExerciseModel> exercises = const []})
       : _exercises = exercises;
 
@@ -158,12 +214,23 @@ class _$WorkoutDayModelImpl implements _WorkoutDayModel {
       _$$WorkoutDayModelImplFromJson(json);
 
   @override
-  final String dayOfWeek;
+  final String date;
+  @override
+  final String? dayOfWeek;
   @override
   @JsonKey()
   final bool restDay;
   @override
   final String? dayTitle;
+  @override
+  @JsonKey()
+  final bool locked;
+  @override
+  @JsonKey()
+  final int completedCount;
+  @override
+  @JsonKey()
+  final int totalCount;
   final List<WorkoutExerciseModel> _exercises;
   @override
   @JsonKey()
@@ -175,7 +242,7 @@ class _$WorkoutDayModelImpl implements _WorkoutDayModel {
 
   @override
   String toString() {
-    return 'WorkoutDayModel(dayOfWeek: $dayOfWeek, restDay: $restDay, dayTitle: $dayTitle, exercises: $exercises)';
+    return 'WorkoutDayModel(date: $date, dayOfWeek: $dayOfWeek, restDay: $restDay, dayTitle: $dayTitle, locked: $locked, completedCount: $completedCount, totalCount: $totalCount, exercises: $exercises)';
   }
 
   @override
@@ -183,18 +250,32 @@ class _$WorkoutDayModelImpl implements _WorkoutDayModel {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$WorkoutDayModelImpl &&
+            (identical(other.date, date) || other.date == date) &&
             (identical(other.dayOfWeek, dayOfWeek) ||
                 other.dayOfWeek == dayOfWeek) &&
             (identical(other.restDay, restDay) || other.restDay == restDay) &&
             (identical(other.dayTitle, dayTitle) ||
                 other.dayTitle == dayTitle) &&
+            (identical(other.locked, locked) || other.locked == locked) &&
+            (identical(other.completedCount, completedCount) ||
+                other.completedCount == completedCount) &&
+            (identical(other.totalCount, totalCount) ||
+                other.totalCount == totalCount) &&
             const DeepCollectionEquality()
                 .equals(other._exercises, _exercises));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, dayOfWeek, restDay, dayTitle,
+  int get hashCode => Object.hash(
+      runtimeType,
+      date,
+      dayOfWeek,
+      restDay,
+      dayTitle,
+      locked,
+      completedCount,
+      totalCount,
       const DeepCollectionEquality().hash(_exercises));
 
   /// Create a copy of WorkoutDayModel
@@ -216,20 +297,32 @@ class _$WorkoutDayModelImpl implements _WorkoutDayModel {
 
 abstract class _WorkoutDayModel implements WorkoutDayModel {
   const factory _WorkoutDayModel(
-      {required final String dayOfWeek,
+      {required final String date,
+      final String? dayOfWeek,
       final bool restDay,
       final String? dayTitle,
+      final bool locked,
+      final int completedCount,
+      final int totalCount,
       final List<WorkoutExerciseModel> exercises}) = _$WorkoutDayModelImpl;
 
   factory _WorkoutDayModel.fromJson(Map<String, dynamic> json) =
       _$WorkoutDayModelImpl.fromJson;
 
   @override
-  String get dayOfWeek;
+  String get date;
+  @override
+  String? get dayOfWeek;
   @override
   bool get restDay;
   @override
   String? get dayTitle;
+  @override
+  bool get locked;
+  @override
+  int get completedCount;
+  @override
+  int get totalCount;
   @override
   List<WorkoutExerciseModel> get exercises;
 

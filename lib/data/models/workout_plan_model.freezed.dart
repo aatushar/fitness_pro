@@ -24,6 +24,9 @@ mixin _$WorkoutPlanModel {
   int get memberId => throw _privateConstructorUsedError;
   String get memberName => throw _privateConstructorUsedError;
   String get title => throw _privateConstructorUsedError;
+  String? get startDate => throw _privateConstructorUsedError;
+  String? get endDate => throw _privateConstructorUsedError;
+  String? get today => throw _privateConstructorUsedError;
   String? get createdAt => throw _privateConstructorUsedError;
   String? get updatedAt => throw _privateConstructorUsedError;
   List<WorkoutDayModel> get days => throw _privateConstructorUsedError;
@@ -49,6 +52,9 @@ abstract class $WorkoutPlanModelCopyWith<$Res> {
       int memberId,
       String memberName,
       String title,
+      String? startDate,
+      String? endDate,
+      String? today,
       String? createdAt,
       String? updatedAt,
       List<WorkoutDayModel> days});
@@ -73,6 +79,9 @@ class _$WorkoutPlanModelCopyWithImpl<$Res, $Val extends WorkoutPlanModel>
     Object? memberId = null,
     Object? memberName = null,
     Object? title = null,
+    Object? startDate = freezed,
+    Object? endDate = freezed,
+    Object? today = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
     Object? days = null,
@@ -94,6 +103,18 @@ class _$WorkoutPlanModelCopyWithImpl<$Res, $Val extends WorkoutPlanModel>
           ? _value.title
           : title // ignore: cast_nullable_to_non_nullable
               as String,
+      startDate: freezed == startDate
+          ? _value.startDate
+          : startDate // ignore: cast_nullable_to_non_nullable
+              as String?,
+      endDate: freezed == endDate
+          ? _value.endDate
+          : endDate // ignore: cast_nullable_to_non_nullable
+              as String?,
+      today: freezed == today
+          ? _value.today
+          : today // ignore: cast_nullable_to_non_nullable
+              as String?,
       createdAt: freezed == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -123,6 +144,9 @@ abstract class _$$WorkoutPlanModelImplCopyWith<$Res>
       int memberId,
       String memberName,
       String title,
+      String? startDate,
+      String? endDate,
+      String? today,
       String? createdAt,
       String? updatedAt,
       List<WorkoutDayModel> days});
@@ -145,6 +169,9 @@ class __$$WorkoutPlanModelImplCopyWithImpl<$Res>
     Object? memberId = null,
     Object? memberName = null,
     Object? title = null,
+    Object? startDate = freezed,
+    Object? endDate = freezed,
+    Object? today = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
     Object? days = null,
@@ -166,6 +193,18 @@ class __$$WorkoutPlanModelImplCopyWithImpl<$Res>
           ? _value.title
           : title // ignore: cast_nullable_to_non_nullable
               as String,
+      startDate: freezed == startDate
+          ? _value.startDate
+          : startDate // ignore: cast_nullable_to_non_nullable
+              as String?,
+      endDate: freezed == endDate
+          ? _value.endDate
+          : endDate // ignore: cast_nullable_to_non_nullable
+              as String?,
+      today: freezed == today
+          ? _value.today
+          : today // ignore: cast_nullable_to_non_nullable
+              as String?,
       createdAt: freezed == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -190,6 +229,9 @@ class _$WorkoutPlanModelImpl implements _WorkoutPlanModel {
       required this.memberId,
       required this.memberName,
       required this.title,
+      this.startDate,
+      this.endDate,
+      this.today,
       this.createdAt,
       this.updatedAt,
       final List<WorkoutDayModel> days = const []})
@@ -207,6 +249,12 @@ class _$WorkoutPlanModelImpl implements _WorkoutPlanModel {
   @override
   final String title;
   @override
+  final String? startDate;
+  @override
+  final String? endDate;
+  @override
+  final String? today;
+  @override
   final String? createdAt;
   @override
   final String? updatedAt;
@@ -221,7 +269,7 @@ class _$WorkoutPlanModelImpl implements _WorkoutPlanModel {
 
   @override
   String toString() {
-    return 'WorkoutPlanModel(planId: $planId, memberId: $memberId, memberName: $memberName, title: $title, createdAt: $createdAt, updatedAt: $updatedAt, days: $days)';
+    return 'WorkoutPlanModel(planId: $planId, memberId: $memberId, memberName: $memberName, title: $title, startDate: $startDate, endDate: $endDate, today: $today, createdAt: $createdAt, updatedAt: $updatedAt, days: $days)';
   }
 
   @override
@@ -235,6 +283,10 @@ class _$WorkoutPlanModelImpl implements _WorkoutPlanModel {
             (identical(other.memberName, memberName) ||
                 other.memberName == memberName) &&
             (identical(other.title, title) || other.title == title) &&
+            (identical(other.startDate, startDate) ||
+                other.startDate == startDate) &&
+            (identical(other.endDate, endDate) || other.endDate == endDate) &&
+            (identical(other.today, today) || other.today == today) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -244,8 +296,18 @@ class _$WorkoutPlanModelImpl implements _WorkoutPlanModel {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, planId, memberId, memberName,
-      title, createdAt, updatedAt, const DeepCollectionEquality().hash(_days));
+  int get hashCode => Object.hash(
+      runtimeType,
+      planId,
+      memberId,
+      memberName,
+      title,
+      startDate,
+      endDate,
+      today,
+      createdAt,
+      updatedAt,
+      const DeepCollectionEquality().hash(_days));
 
   /// Create a copy of WorkoutPlanModel
   /// with the given fields replaced by the non-null parameter values.
@@ -270,6 +332,9 @@ abstract class _WorkoutPlanModel implements WorkoutPlanModel {
       required final int memberId,
       required final String memberName,
       required final String title,
+      final String? startDate,
+      final String? endDate,
+      final String? today,
       final String? createdAt,
       final String? updatedAt,
       final List<WorkoutDayModel> days}) = _$WorkoutPlanModelImpl;
@@ -285,6 +350,12 @@ abstract class _WorkoutPlanModel implements WorkoutPlanModel {
   String get memberName;
   @override
   String get title;
+  @override
+  String? get startDate;
+  @override
+  String? get endDate;
+  @override
+  String? get today;
   @override
   String? get createdAt;
   @override

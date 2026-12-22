@@ -26,11 +26,19 @@ import 'package:fitness_pro/domain/usecases/get_notifications_usecase.dart';
 import 'package:fitness_pro/domain/usecases/get_profile_usecase.dart';
 import 'package:fitness_pro/domain/usecases/mark_notifications_read_usecase.dart';
 import 'package:fitness_pro/domain/usecases/get_saved_username_usecase.dart';
+import 'package:fitness_pro/domain/entities/exercise_entity.dart';
 import 'package:fitness_pro/domain/usecases/get_my_workout_week_usecase.dart';
 import 'package:fitness_pro/domain/usecases/toggle_workout_exercise_usecase.dart';
+import 'package:fitness_pro/domain/usecases/complete_workout_exercise_usecase.dart';
+import 'package:fitness_pro/domain/usecases/uncomplete_workout_exercise_usecase.dart';
+import 'package:fitness_pro/domain/usecases/get_my_workout_month_usecase.dart';
 import 'package:fitness_pro/domain/usecases/get_member_workout_plan_usecase.dart';
 import 'package:fitness_pro/domain/usecases/save_member_workout_plan_usecase.dart';
 import 'package:fitness_pro/domain/usecases/delete_member_workout_plan_usecase.dart';
+import 'package:fitness_pro/domain/usecases/get_exercises_usecase.dart';
+import 'package:fitness_pro/domain/usecases/delete_exercise_usecase.dart';
+import 'package:fitness_pro/domain/usecases/create_exercise_usecase.dart';
+import 'package:fitness_pro/domain/usecases/update_exercise_usecase.dart';
 import 'package:fitness_pro/domain/usecases/initiate_payment_usecase.dart';
 import 'package:fitness_pro/domain/usecases/signin_usecase.dart';
 import 'package:fitness_pro/domain/usecases/signout_usecase.dart';
@@ -41,8 +49,11 @@ import 'package:fitness_pro/presentation/blocs/current_user/current_user_cubit.d
 import 'package:fitness_pro/presentation/blocs/notifications/notifications_cubit.dart';
 import 'package:fitness_pro/presentation/blocs/profile/profile_bloc.dart';
 import 'package:fitness_pro/presentation/blocs/profile/profile_event.dart';
+import 'package:fitness_pro/presentation/blocs/exercise/exercise_library_cubit.dart';
+import 'package:fitness_pro/presentation/blocs/exercise/exercise_form_cubit.dart';
 import 'package:fitness_pro/presentation/blocs/subscription/member_fees_cubit.dart';
 import 'package:fitness_pro/presentation/blocs/subscription/my_subscription_cubit.dart';
+import 'package:fitness_pro/presentation/blocs/workout/my_workout_plan_cubit.dart';
 import 'package:fitness_pro/presentation/blocs/workout/weekly_workout_cubit.dart';
 import 'package:fitness_pro/presentation/blocs/workout/workout_plan_editor_cubit.dart';
 import 'package:fitness_pro/presentation/blocs/theme/theme_cubit.dart';
@@ -50,6 +61,9 @@ import 'package:fitness_pro/presentation/pages/auth/signin_page.dart';
 import 'package:fitness_pro/presentation/pages/auth/signup_page.dart';
 import 'package:fitness_pro/presentation/pages/billing/pay_bill_page.dart';
 import 'package:fitness_pro/presentation/pages/dashboard/dashboard_page.dart';
+import 'package:fitness_pro/presentation/pages/exercises/exercise_details_page.dart';
+import 'package:fitness_pro/presentation/pages/exercises/exercise_form_page.dart';
+import 'package:fitness_pro/presentation/pages/exercises/exercise_library_page.dart';
 import 'package:fitness_pro/presentation/pages/member/member_dashboard_page.dart';
 import 'package:fitness_pro/presentation/pages/notifications/notifications_page.dart';
 import 'package:fitness_pro/presentation/pages/owner/owner_dashboard_page.dart';
@@ -58,7 +72,7 @@ import 'package:fitness_pro/presentation/pages/subscriptions/member_subscription
 import 'package:fitness_pro/presentation/pages/trainer/trainer_dashboard_page.dart';
 import 'package:fitness_pro/presentation/pages/profile/profile_page.dart';
 import 'package:fitness_pro/presentation/pages/welcome/welcome_page.dart';
-import 'package:fitness_pro/presentation/pages/workout/weekly_workout_page.dart';
+import 'package:fitness_pro/presentation/pages/workout/my_workout_plan_page.dart';
 import 'package:fitness_pro/presentation/pages/workout/workout_plan_editor_page.dart';
 import 'package:fitness_pro/presentation/splash/splash_page.dart';
 import 'package:fitness_pro/core/l10n/app_strings.dart';
@@ -300,15 +314,16 @@ final _pages = <String, Widget Function()>{
             BillingCubit(InitiatePaymentUseCase(FakeBillingRepository())),
         child: const PayBillPage(),
       ),
-  'Weekly workout plan': () => BlocProvider(
+  'My workout plan': () => BlocProvider(
         create: (_) {
           final repo = FakeWorkoutRepository();
-          return WeeklyWorkoutCubit(
-            GetMyWorkoutWeekUseCase(repo),
-            ToggleWorkoutExerciseUseCase(repo),
+          return MyWorkoutPlanCubit(
+            GetMyWorkoutMonthUseCase(repo),
+            CompleteWorkoutExerciseUseCase(repo),
+            UncompleteWorkoutExerciseUseCase(repo),
           )..load();
         },
-        child: const WeeklyWorkoutPage(),
+        child: const MyWorkoutPlanPage(),
       ),
   'Workout plan editor': () => BlocProvider(
         create: (_) {
@@ -321,6 +336,59 @@ final _pages = <String, Widget Function()>{
         },
         child:
             const WorkoutPlanEditorPage(memberId: 1, memberName: 'Test Member'),
+      ),
+  'Exercise library': () => BlocProvider(
+        create: (_) {
+          final repo = FakeExerciseRepository();
+          return ExerciseLibraryCubit(
+              GetExercisesUseCase(repo), DeleteExerciseUseCase(repo))
+            ..load();
+        },
+        child: const ExerciseLibraryPage(),
+      ),
+  'Exercise library · selecting': () => BlocProvider(
+        create: (_) {
+          final repo = FakeExerciseRepository();
+          return ExerciseLibraryCubit(
+              GetExercisesUseCase(repo), DeleteExerciseUseCase(repo))
+            ..load();
+        },
+        child: const ExerciseLibraryPage(selectionMode: true),
+      ),
+  'Exercise form': () => BlocProvider(
+        create: (_) {
+          final repo = FakeExerciseRepository();
+          return ExerciseFormCubit(
+              CreateExerciseUseCase(repo), UpdateExerciseUseCase(repo));
+        },
+        child: const ExerciseFormPage(),
+      ),
+  'Exercise form · edit': () => BlocProvider(
+        create: (_) {
+          final repo = FakeExerciseRepository();
+          return ExerciseFormCubit(
+              CreateExerciseUseCase(repo), UpdateExerciseUseCase(repo));
+        },
+        child: ExerciseFormPage(existing: testExercise),
+      ),
+  // No video/3D model, so this never touches a WebView (unavailable in widget tests).
+  'Exercise details': () => ExerciseDetailsPage(
+        exercise: const ExerciseEntity(
+          id: 2,
+          name: 'Bodyweight Squat',
+          muscleGroup: 'Legs',
+          targetMuscles: 'Quadriceps, Glutes, Hamstrings',
+          equipment: 'Bodyweight',
+          description:
+              'The basic squat pattern, building leg strength and mobility with no equipment.',
+          instructions: [
+            'Stand with feet shoulder-width apart.',
+            'Push your hips back and bend your knees.',
+            'Lower until your thighs are at least parallel to the floor.',
+            'Drive through your whole foot to stand back up.',
+          ],
+          safetyTips: ['Keep your knees tracking over your toes.'],
+        ),
       ),
   'Profile': () => MultiBlocProvider(
         providers: [

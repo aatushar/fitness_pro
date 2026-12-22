@@ -21,12 +21,17 @@ WorkoutExerciseModel _$WorkoutExerciseModelFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$WorkoutExerciseModel {
   int? get exerciseId => throw _privateConstructorUsedError;
+  int? get libraryExerciseId => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   String? get muscleGroup => throw _privateConstructorUsedError;
+  String? get equipment => throw _privateConstructorUsedError;
   int? get sets => throw _privateConstructorUsedError;
   String? get reps => throw _privateConstructorUsedError;
+  double? get weightKg => throw _privateConstructorUsedError;
   int? get restSeconds => throw _privateConstructorUsedError;
+  int? get durationSeconds => throw _privateConstructorUsedError;
   String? get notes => throw _privateConstructorUsedError;
+  String? get imageUrl => throw _privateConstructorUsedError;
   bool? get completed => throw _privateConstructorUsedError;
 
   /// Serializes this WorkoutExerciseModel to a JSON map.
@@ -47,12 +52,17 @@ abstract class $WorkoutExerciseModelCopyWith<$Res> {
   @useResult
   $Res call(
       {int? exerciseId,
+      int? libraryExerciseId,
       String name,
       String? muscleGroup,
+      String? equipment,
       int? sets,
       String? reps,
+      double? weightKg,
       int? restSeconds,
+      int? durationSeconds,
       String? notes,
+      String? imageUrl,
       bool? completed});
 }
 
@@ -73,18 +83,27 @@ class _$WorkoutExerciseModelCopyWithImpl<$Res,
   @override
   $Res call({
     Object? exerciseId = freezed,
+    Object? libraryExerciseId = freezed,
     Object? name = null,
     Object? muscleGroup = freezed,
+    Object? equipment = freezed,
     Object? sets = freezed,
     Object? reps = freezed,
+    Object? weightKg = freezed,
     Object? restSeconds = freezed,
+    Object? durationSeconds = freezed,
     Object? notes = freezed,
+    Object? imageUrl = freezed,
     Object? completed = freezed,
   }) {
     return _then(_value.copyWith(
       exerciseId: freezed == exerciseId
           ? _value.exerciseId
           : exerciseId // ignore: cast_nullable_to_non_nullable
+              as int?,
+      libraryExerciseId: freezed == libraryExerciseId
+          ? _value.libraryExerciseId
+          : libraryExerciseId // ignore: cast_nullable_to_non_nullable
               as int?,
       name: null == name
           ? _value.name
@@ -94,6 +113,10 @@ class _$WorkoutExerciseModelCopyWithImpl<$Res,
           ? _value.muscleGroup
           : muscleGroup // ignore: cast_nullable_to_non_nullable
               as String?,
+      equipment: freezed == equipment
+          ? _value.equipment
+          : equipment // ignore: cast_nullable_to_non_nullable
+              as String?,
       sets: freezed == sets
           ? _value.sets
           : sets // ignore: cast_nullable_to_non_nullable
@@ -102,13 +125,25 @@ class _$WorkoutExerciseModelCopyWithImpl<$Res,
           ? _value.reps
           : reps // ignore: cast_nullable_to_non_nullable
               as String?,
+      weightKg: freezed == weightKg
+          ? _value.weightKg
+          : weightKg // ignore: cast_nullable_to_non_nullable
+              as double?,
       restSeconds: freezed == restSeconds
           ? _value.restSeconds
           : restSeconds // ignore: cast_nullable_to_non_nullable
               as int?,
+      durationSeconds: freezed == durationSeconds
+          ? _value.durationSeconds
+          : durationSeconds // ignore: cast_nullable_to_non_nullable
+              as int?,
       notes: freezed == notes
           ? _value.notes
           : notes // ignore: cast_nullable_to_non_nullable
+              as String?,
+      imageUrl: freezed == imageUrl
+          ? _value.imageUrl
+          : imageUrl // ignore: cast_nullable_to_non_nullable
               as String?,
       completed: freezed == completed
           ? _value.completed
@@ -128,12 +163,17 @@ abstract class _$$WorkoutExerciseModelImplCopyWith<$Res>
   @useResult
   $Res call(
       {int? exerciseId,
+      int? libraryExerciseId,
       String name,
       String? muscleGroup,
+      String? equipment,
       int? sets,
       String? reps,
+      double? weightKg,
       int? restSeconds,
+      int? durationSeconds,
       String? notes,
+      String? imageUrl,
       bool? completed});
 }
 
@@ -151,18 +191,27 @@ class __$$WorkoutExerciseModelImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? exerciseId = freezed,
+    Object? libraryExerciseId = freezed,
     Object? name = null,
     Object? muscleGroup = freezed,
+    Object? equipment = freezed,
     Object? sets = freezed,
     Object? reps = freezed,
+    Object? weightKg = freezed,
     Object? restSeconds = freezed,
+    Object? durationSeconds = freezed,
     Object? notes = freezed,
+    Object? imageUrl = freezed,
     Object? completed = freezed,
   }) {
     return _then(_$WorkoutExerciseModelImpl(
       exerciseId: freezed == exerciseId
           ? _value.exerciseId
           : exerciseId // ignore: cast_nullable_to_non_nullable
+              as int?,
+      libraryExerciseId: freezed == libraryExerciseId
+          ? _value.libraryExerciseId
+          : libraryExerciseId // ignore: cast_nullable_to_non_nullable
               as int?,
       name: null == name
           ? _value.name
@@ -172,6 +221,10 @@ class __$$WorkoutExerciseModelImplCopyWithImpl<$Res>
           ? _value.muscleGroup
           : muscleGroup // ignore: cast_nullable_to_non_nullable
               as String?,
+      equipment: freezed == equipment
+          ? _value.equipment
+          : equipment // ignore: cast_nullable_to_non_nullable
+              as String?,
       sets: freezed == sets
           ? _value.sets
           : sets // ignore: cast_nullable_to_non_nullable
@@ -180,13 +233,25 @@ class __$$WorkoutExerciseModelImplCopyWithImpl<$Res>
           ? _value.reps
           : reps // ignore: cast_nullable_to_non_nullable
               as String?,
+      weightKg: freezed == weightKg
+          ? _value.weightKg
+          : weightKg // ignore: cast_nullable_to_non_nullable
+              as double?,
       restSeconds: freezed == restSeconds
           ? _value.restSeconds
           : restSeconds // ignore: cast_nullable_to_non_nullable
               as int?,
+      durationSeconds: freezed == durationSeconds
+          ? _value.durationSeconds
+          : durationSeconds // ignore: cast_nullable_to_non_nullable
+              as int?,
       notes: freezed == notes
           ? _value.notes
           : notes // ignore: cast_nullable_to_non_nullable
+              as String?,
+      imageUrl: freezed == imageUrl
+          ? _value.imageUrl
+          : imageUrl // ignore: cast_nullable_to_non_nullable
               as String?,
       completed: freezed == completed
           ? _value.completed
@@ -201,12 +266,17 @@ class __$$WorkoutExerciseModelImplCopyWithImpl<$Res>
 class _$WorkoutExerciseModelImpl implements _WorkoutExerciseModel {
   const _$WorkoutExerciseModelImpl(
       {this.exerciseId,
+      this.libraryExerciseId,
       required this.name,
       this.muscleGroup,
+      this.equipment,
       this.sets,
       this.reps,
+      this.weightKg,
       this.restSeconds,
+      this.durationSeconds,
       this.notes,
+      this.imageUrl,
       this.completed});
 
   factory _$WorkoutExerciseModelImpl.fromJson(Map<String, dynamic> json) =>
@@ -215,23 +285,33 @@ class _$WorkoutExerciseModelImpl implements _WorkoutExerciseModel {
   @override
   final int? exerciseId;
   @override
+  final int? libraryExerciseId;
+  @override
   final String name;
   @override
   final String? muscleGroup;
+  @override
+  final String? equipment;
   @override
   final int? sets;
   @override
   final String? reps;
   @override
+  final double? weightKg;
+  @override
   final int? restSeconds;
   @override
+  final int? durationSeconds;
+  @override
   final String? notes;
+  @override
+  final String? imageUrl;
   @override
   final bool? completed;
 
   @override
   String toString() {
-    return 'WorkoutExerciseModel(exerciseId: $exerciseId, name: $name, muscleGroup: $muscleGroup, sets: $sets, reps: $reps, restSeconds: $restSeconds, notes: $notes, completed: $completed)';
+    return 'WorkoutExerciseModel(exerciseId: $exerciseId, libraryExerciseId: $libraryExerciseId, name: $name, muscleGroup: $muscleGroup, equipment: $equipment, sets: $sets, reps: $reps, weightKg: $weightKg, restSeconds: $restSeconds, durationSeconds: $durationSeconds, notes: $notes, imageUrl: $imageUrl, completed: $completed)';
   }
 
   @override
@@ -241,22 +321,45 @@ class _$WorkoutExerciseModelImpl implements _WorkoutExerciseModel {
             other is _$WorkoutExerciseModelImpl &&
             (identical(other.exerciseId, exerciseId) ||
                 other.exerciseId == exerciseId) &&
+            (identical(other.libraryExerciseId, libraryExerciseId) ||
+                other.libraryExerciseId == libraryExerciseId) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.muscleGroup, muscleGroup) ||
                 other.muscleGroup == muscleGroup) &&
+            (identical(other.equipment, equipment) ||
+                other.equipment == equipment) &&
             (identical(other.sets, sets) || other.sets == sets) &&
             (identical(other.reps, reps) || other.reps == reps) &&
+            (identical(other.weightKg, weightKg) ||
+                other.weightKg == weightKg) &&
             (identical(other.restSeconds, restSeconds) ||
                 other.restSeconds == restSeconds) &&
+            (identical(other.durationSeconds, durationSeconds) ||
+                other.durationSeconds == durationSeconds) &&
             (identical(other.notes, notes) || other.notes == notes) &&
+            (identical(other.imageUrl, imageUrl) ||
+                other.imageUrl == imageUrl) &&
             (identical(other.completed, completed) ||
                 other.completed == completed));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, exerciseId, name, muscleGroup,
-      sets, reps, restSeconds, notes, completed);
+  int get hashCode => Object.hash(
+      runtimeType,
+      exerciseId,
+      libraryExerciseId,
+      name,
+      muscleGroup,
+      equipment,
+      sets,
+      reps,
+      weightKg,
+      restSeconds,
+      durationSeconds,
+      notes,
+      imageUrl,
+      completed);
 
   /// Create a copy of WorkoutExerciseModel
   /// with the given fields replaced by the non-null parameter values.
@@ -279,12 +382,17 @@ class _$WorkoutExerciseModelImpl implements _WorkoutExerciseModel {
 abstract class _WorkoutExerciseModel implements WorkoutExerciseModel {
   const factory _WorkoutExerciseModel(
       {final int? exerciseId,
+      final int? libraryExerciseId,
       required final String name,
       final String? muscleGroup,
+      final String? equipment,
       final int? sets,
       final String? reps,
+      final double? weightKg,
       final int? restSeconds,
+      final int? durationSeconds,
       final String? notes,
+      final String? imageUrl,
       final bool? completed}) = _$WorkoutExerciseModelImpl;
 
   factory _WorkoutExerciseModel.fromJson(Map<String, dynamic> json) =
@@ -293,17 +401,27 @@ abstract class _WorkoutExerciseModel implements WorkoutExerciseModel {
   @override
   int? get exerciseId;
   @override
+  int? get libraryExerciseId;
+  @override
   String get name;
   @override
   String? get muscleGroup;
+  @override
+  String? get equipment;
   @override
   int? get sets;
   @override
   String? get reps;
   @override
+  double? get weightKg;
+  @override
   int? get restSeconds;
   @override
+  int? get durationSeconds;
+  @override
   String? get notes;
+  @override
+  String? get imageUrl;
   @override
   bool? get completed;
 

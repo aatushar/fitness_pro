@@ -5,6 +5,8 @@ import '../../../domain/usecases/delete_member_workout_plan_usecase.dart';
 import '../../../domain/usecases/get_member_workout_plan_usecase.dart';
 import '../../../domain/usecases/save_member_workout_plan_usecase.dart';
 
+DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
 sealed class WorkoutPlanEditorState {
   const WorkoutPlanEditorState();
 }
@@ -24,11 +26,11 @@ class WorkoutPlanEditorLoaded extends WorkoutPlanEditorState {
   const WorkoutPlanEditorLoaded(this.plan, {this.saving = false});
 }
 
-/// Trainer builds/edits one member's weekly workout plan. The editor page
-/// keeps its own local (controller-backed) form state while editing, and
-/// only hands a finished [WorkoutPlanEntity] back here to save. Needs
-/// [GetMemberWorkoutPlanUseCase], [SaveMemberWorkoutPlanUseCase] and
-/// [DeleteMemberWorkoutPlanUseCase].
+/// Trainer builds/edits one member's workout schedule. The editor page keeps
+/// its own local (controller-backed) form state while editing, keyed by
+/// calendar date, and only hands a finished [WorkoutPlanEntity] back here to
+/// save. Needs [GetMemberWorkoutPlanUseCase], [SaveMemberWorkoutPlanUseCase]
+/// and [DeleteMemberWorkoutPlanUseCase].
 class WorkoutPlanEditorCubit extends Cubit<WorkoutPlanEditorState> {
   final GetMemberWorkoutPlanUseCase _getPlan;
   final SaveMemberWorkoutPlanUseCase _savePlan;
@@ -41,8 +43,14 @@ class WorkoutPlanEditorCubit extends Cubit<WorkoutPlanEditorState> {
     emit(const WorkoutPlanEditorLoading());
     try {
       final existing = await _getPlan(memberId);
-      emit(WorkoutPlanEditorLoaded(
-          existing ?? WorkoutPlanEntity.blank(memberId: memberId, memberName: memberName)));
+      final today = _dateOnly(DateTime.now());
+      emit(WorkoutPlanEditorLoaded(existing ??
+          WorkoutPlanEntity.blank(
+            memberId: memberId,
+            memberName: memberName,
+            startDate: today,
+            endDate: today.add(const Duration(days: 27)),
+          )));
     } catch (e) {
       emit(WorkoutPlanEditorFailure(ApiException.messageOf(e)));
     }
@@ -51,7 +59,9 @@ class WorkoutPlanEditorCubit extends Cubit<WorkoutPlanEditorState> {
   /// Returns an error message, or null on success.
   Future<String?> save(WorkoutPlanEntity plan) async {
     final s = state;
-    if (s is WorkoutPlanEditorLoaded) emit(WorkoutPlanEditorLoaded(s.plan, saving: true));
+    if (s is WorkoutPlanEditorLoaded) {
+      emit(WorkoutPlanEditorLoaded(s.plan, saving: true));
+    }
     try {
       final saved = await _savePlan(plan);
       emit(WorkoutPlanEditorLoaded(saved));
@@ -69,8 +79,7 @@ class WorkoutPlanEditorCubit extends Cubit<WorkoutPlanEditorState> {
     emit(WorkoutPlanEditorLoaded(s.plan, saving: true));
     try {
       await _deletePlan(s.plan.memberId);
-      emit(WorkoutPlanEditorLoaded(
-          WorkoutPlanEntity.blank(memberId: s.plan.memberId, memberName: s.plan.memberName)));
+      await load(memberId: s.plan.memberId, memberName: s.plan.memberName);
       return null;
     } catch (e) {
       emit(WorkoutPlanEditorLoaded(s.plan));

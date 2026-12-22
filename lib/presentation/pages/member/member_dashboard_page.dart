@@ -2,8 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/di/injection.dart';
+import '../../../core/storage/notification_prompt_storage.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
+import '../../../data/services/push_notification_service.dart';
 import '../../blocs/age/age_cubit.dart';
 import '../../blocs/bmi/bmi_cubit.dart';
 import '../../blocs/notifications/notifications_cubit.dart';
@@ -17,6 +20,8 @@ import '../../widgets/bmi/bmi_card.dart';
 import '../../widgets/dashboard/dashboard_cards.dart';
 import '../../widgets/dashboard/dashboard_header.dart';
 import '../../widgets/dashboard/dashboard_scaffold.dart';
+import '../../widgets/form_dialog.dart';
+import '../../widgets/notifications/notification_permission_banner.dart';
 import '../../widgets/subscription/member_subscription_card.dart';
 import '../../widgets/workout/muscle_group_style.dart';
 import '../../widgets/section_title.dart';
@@ -55,8 +60,40 @@ const _trainerName = 'Johir Hasan';
 
 /// Member (ROLE_USER) dashboard: membership, body stats, progress
 /// (T_STRENGTH_LOG), today's workout and the assigned trainer (T_TRAINER_USERS).
-class MemberDashboardPage extends StatelessWidget {
+class MemberDashboardPage extends StatefulWidget {
   const MemberDashboardPage({super.key});
+
+  @override
+  State<MemberDashboardPage> createState() => _MemberDashboardPageState();
+}
+
+class _MemberDashboardPageState extends State<MemberDashboardPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _maybePromptForNotifications());
+  }
+
+  Future<void> _maybePromptForNotifications() async {
+    try {
+      final justSignedIn =
+          await sl<NotificationPromptStorage>().consumeJustSignedIn();
+      if (!justSignedIn || !mounted) return;
+      final authorized = await sl<PushNotificationService>().isAuthorized;
+      if (authorized || !mounted) return;
+      final enable = await confirmEnableNotifications(
+        context,
+        title: 'Turn on notifications?'.tr(context),
+        message:
+            'Get workout plan updates and subscription reminders the moment they happen.'
+                .tr(context),
+      );
+      if (enable) await sl<PushNotificationService>().start();
+    } catch (_) {
+      // DI not ready — skip the prompt silently.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +112,7 @@ class MemberDashboardPage extends StatelessWidget {
             roleLabel: 'Gym Member'.tr(context),
             fallbackName: 'Member'.tr(context)),
         SizedBox(height: 20),
+        NotificationPermissionBanner(),
         MemberSubscriptionCard(),
         SizedBox(height: 20),
         AgeCalculatorCard(),
