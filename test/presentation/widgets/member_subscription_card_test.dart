@@ -73,12 +73,48 @@ void main() {
       ),
     );
 
+    // Small card first; the pay-your-fee message is in the details sheet.
     expect(find.text('Subscription expired'), findsOneWidget);
+    expect(find.text('Tap to see details'), findsOneWidget);
+    expect(
+      find.textContaining('Please pay your Gym subscription fee'),
+      findsNothing,
+    );
+
+    await tester.tap(find.text('Subscription expired'));
+    await tester.pumpAndSettle();
+
     expect(
       find.textContaining('Please pay your Gym subscription fee'),
       findsOneWidget,
     );
     expect(find.textContaining('min left'), findsNothing);
+  });
+
+  testWidgets(
+      'an expired monthly plan is a small card; tapping it shows details '
+      'and Pay Bill', (tester) async {
+    await _pump(
+      tester,
+      SubscriptionEntity(
+        status: SubscriptionStatus.expired,
+        startDate: DateTime(2026, 10, 1),
+        endDate: DateTime(2026, 11, 1),
+        totalDays: 31,
+        planMonths: 1,
+      ),
+    );
+
+    expect(find.text('Subscription expired'), findsOneWidget);
+    expect(find.text('Pay Bill'), findsNothing);
+    expect(find.text('1 Month plan'), findsNothing);
+
+    await tester.tap(find.text('Subscription expired'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 Month plan'), findsOneWidget);
+    expect(find.text('Pay Bill'), findsOneWidget);
+    expect(find.text('100% used'), findsOneWidget);
   });
 
   testWidgets('when a test plan runs out the card asks the server again',

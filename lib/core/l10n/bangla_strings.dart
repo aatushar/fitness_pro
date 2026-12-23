@@ -228,6 +228,7 @@ const banglaStrings = <String, String>{
       'রিমাইন্ডার দেখতে সদস্যের অ্যাপটি খুলুন।',
   'Subscription ending soon': 'সাবস্ক্রিপশন শীঘ্রই শেষ হবে',
   'Subscription expired': 'সাবস্ক্রিপশনের মেয়াদ শেষ',
+  'Tap to see details': 'বিস্তারিত দেখতে ট্যাপ করুন',
   'Subscription reminders': 'সাবস্ক্রিপশন রিমাইন্ডার',
   'Reminds you to pay your gym subscription fee':
       'জিমের সাবস্ক্রিপশন ফি দেওয়ার কথা মনে করিয়ে দেয়',

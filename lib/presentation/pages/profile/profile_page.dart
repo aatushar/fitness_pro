@@ -86,6 +86,8 @@ class ProfilePage extends StatelessWidget {
                         const SizedBox(height: 16),
                         if (_isPlainMember(state.profile)) ...[
                           const _WorkoutPlanLink(),
+                          const SizedBox(height: 12),
+                          const _DietPlanLink(),
                           const SizedBox(height: 16),
                         ],
                         const _AddressSection(),
@@ -112,10 +114,46 @@ String _roleOf(ProfileEntity profile) => profile.roles.isNotEmpty
 bool _isPlainMember(ProfileEntity profile) =>
     !profile.roles.contains('ROLE_MANAGER') && !profile.roles.contains('ROLE_TRAINER');
 
-// ── Workout plan link ──────────────────────────────────────────
+// ── Workout plan / diet chart links ────────────────────────────
 
 class _WorkoutPlanLink extends StatelessWidget {
   const _WorkoutPlanLink();
+
+  @override
+  Widget build(BuildContext context) => _PlanLink(
+        icon: Icons.fitness_center_rounded,
+        title: 'My Workout Plan'.tr(context),
+        subtitle: AppStrings.t(context, "This week's exercises and progress",
+            'এই সপ্তাহের exercise ও অগ্রগতি'),
+        route: AppRoutes.myWorkoutPlan,
+      );
+}
+
+class _DietPlanLink extends StatelessWidget {
+  const _DietPlanLink();
+
+  @override
+  Widget build(BuildContext context) => _PlanLink(
+        icon: Icons.restaurant_menu_rounded,
+        title: AppStrings.t(context, 'My Diet Chart', 'আমার ডায়েট চার্ট'),
+        subtitle: AppStrings.t(context, 'Meals your trainer planned for you',
+            'আপনার ট্রেইনারের দেওয়া খাবারের তালিকা'),
+        route: AppRoutes.myDietPlan,
+      );
+}
+
+class _PlanLink extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String route;
+
+  const _PlanLink({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.route,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +164,7 @@ class _WorkoutPlanLink extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        onTap: () => context.push(AppRoutes.myWorkoutPlan),
+        onTap: () => context.push(route),
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -140,19 +178,19 @@ class _WorkoutPlanLink extends StatelessWidget {
                 color: AppColors.purple.withValues(alpha: tintAlpha),
                 borderRadius: BorderRadius.circular(13),
               ),
-              child: const Icon(Icons.fitness_center_rounded, color: AppColors.purple, size: 22),
+              child: Icon(icon, color: AppColors.purple, size: 22),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('My Workout Plan'.tr(context),
+                  Text(title,
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: palette.textPrimary),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    AppStrings.t(context, "This week's exercises and progress", 'এই সপ্তাহের exercise ও অগ্রগতি'),
+                    subtitle,
                     style: TextStyle(fontSize: 11, color: palette.textMuted),
                   ),
                 ],

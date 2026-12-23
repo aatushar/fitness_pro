@@ -73,6 +73,13 @@ class ApiEndpoints {
   static String get trainerWorkoutProgress =>
       '$baseUrl/api/trainer/workout-progress';
 
+  // Diet plans: trainer writes a member's diet chart (daily, weekly or
+  // monthly menu); the member reads it and sees today's meals.
+  static String get myDietPlan => '$baseUrl/api/member/diet-plan';
+  static String get myDietDay => '$baseUrl/api/member/diet-plan/day';
+  static String trainerDietPlan(int memberId) =>
+      '$baseUrl/api/trainer/diet-plans/$memberId';
+
   // Exercise library: shared built-ins plus each gym's own exercises.
   static String get exercises => '$baseUrl/api/exercises';
   static String exercise(int id) => '$baseUrl/api/exercises/$id';

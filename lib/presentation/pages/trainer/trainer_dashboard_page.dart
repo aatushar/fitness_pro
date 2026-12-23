@@ -11,6 +11,7 @@ import '../../widgets/bmi/bmi_card.dart';
 import '../../widgets/dashboard/dashboard_cards.dart';
 import '../../widgets/dashboard/dashboard_header.dart';
 import '../../widgets/dashboard/dashboard_scaffold.dart';
+import '../../widgets/notifications/notification_permission_banner.dart';
 import '../../widgets/section_title.dart';
 import '../../../core/l10n/app_strings.dart';
 
@@ -53,6 +54,7 @@ class TrainerDashboardPage extends StatelessWidget {
                 roleLabel: 'Trainer'.tr(context),
                 fallbackName: 'Trainer'.tr(context)),
             const SizedBox(height: 20),
+            const NotificationPermissionBanner(),
             const AgeCalculatorCard(),
             const SizedBox(height: 20),
             const BmiCard(),

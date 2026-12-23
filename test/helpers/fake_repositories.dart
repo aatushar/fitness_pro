@@ -1,3 +1,5 @@
+import 'package:fitness_pro/domain/entities/diet_plan_entity.dart';
+import 'package:fitness_pro/domain/repositories/diet_repository.dart';
 import 'package:fitness_pro/domain/entities/address_entity.dart';
 import 'package:fitness_pro/domain/entities/admin_dashboard_entity.dart';
 import 'package:fitness_pro/domain/entities/checkout_session_entity.dart';
@@ -724,5 +726,61 @@ class FakeExerciseRepository implements ExerciseRepository {
   Future<void> delete(int id) async {
     if (error != null) throw error!;
     exercises = exercises.where((e) => e.id != id).toList();
+  }
+}
+
+/// Keeps one member's diet chart in memory; throws [error] when it is set.
+class FakeDietRepository implements DietRepository {
+  Object? error;
+  DietPlanEntity? plan;
+  DietDayEntity day = DietDayEntity(date: DateTime(2026, 12, 23), hasPlan: false);
+  final calls = <String>[];
+
+  @override
+  Future<DietPlanEntity?> getMyPlan() async {
+    calls.add('getMyPlan');
+    if (error != null) throw error!;
+    return plan;
+  }
+
+  @override
+  Future<DietDayEntity> getMyDay({DateTime? date}) async {
+    calls.add('getMyDay');
+    if (error != null) throw error!;
+    return day;
+  }
+
+  @override
+  Future<DietPlanEntity?> getMemberPlan(int memberId) async {
+    calls.add('getMemberPlan:$memberId');
+    if (error != null) throw error!;
+    return plan;
+  }
+
+  @override
+  Future<DietPlanEntity> saveMemberPlan(DietPlanEntity p) async {
+    calls.add('save:${p.memberId}');
+    if (error != null) throw error!;
+    return plan = DietPlanEntity(
+      id: 1,
+      memberId: p.memberId,
+      memberName: p.memberName,
+      title: p.title,
+      planType: p.planType,
+      startDate: p.startDate,
+      endDate: p.endDate,
+      dailyCalories: p.dailyCalories,
+      waterLiters: p.waterLiters,
+      notes: p.notes,
+      updatedAt: DateTime(2026, 12, 23, 10),
+      meals: p.meals,
+    );
+  }
+
+  @override
+  Future<void> deleteMemberPlan(int memberId) async {
+    calls.add('delete:$memberId');
+    if (error != null) throw error!;
+    plan = null;
   }
 }

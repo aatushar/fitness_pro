@@ -35,6 +35,11 @@ import '../../presentation/pages/exercises/exercise_form_page.dart';
 import '../../presentation/pages/exercises/exercise_library_page.dart';
 import '../../presentation/pages/member/member_dashboard_page.dart';
 import '../../presentation/pages/notifications/notifications_page.dart';
+import '../../presentation/pages/diet/diet_plan_editor_page.dart';
+import '../../presentation/pages/diet/my_diet_plan_page.dart';
+import '../../presentation/blocs/diet/diet_plan_editor_cubit.dart';
+import '../../presentation/blocs/diet/my_diet_plan_cubit.dart';
+import '../../presentation/blocs/diet/today_diet_cubit.dart';
 import '../../presentation/pages/owner/owner_dashboard_page.dart';
 import '../../presentation/pages/profile/profile_page.dart';
 import '../../presentation/pages/subscriptions/member_subscriptions_page.dart';
@@ -86,8 +91,9 @@ class AppRouter {
         !roles.contains('ROLE_MANAGER')) {
       return home;
     }
-    // Trainer's member list: trainers and admins only.
-    if (location == AppRoutes.trainerMembers &&
+    // Trainer's member list and diet editor: trainers and admins only.
+    if ((location == AppRoutes.trainerMembers ||
+            location == AppRoutes.trainerDietPlanEditor) &&
         !roles.contains('ROLE_MANAGER') &&
         !roles.contains('ROLE_TRAINER')) {
       return home;
@@ -142,6 +148,9 @@ class AppRouter {
           ),
           BlocProvider<WeeklyWorkoutCubit>(
             create: (_) => sl<WeeklyWorkoutCubit>()..load(),
+          ),
+          BlocProvider<TodayDietCubit>(
+            create: (_) => sl<TodayDietCubit>()..load(),
           ),
         ],
       ),
@@ -225,6 +234,26 @@ class AppRouter {
               ..load(memberId: memberId, memberName: memberName),
             child: WorkoutPlanEditorPage(
                 memberId: memberId, memberName: memberName),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.myDietPlan,
+        builder: (_, __) => BlocProvider(
+          create: (_) => sl<MyDietPlanCubit>()..load(),
+          child: const MyDietPlanPage(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.trainerDietPlanEditor,
+        builder: (_, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? const {};
+          final memberId = extra['memberId'] as int? ?? 0;
+          final memberName = extra['memberName'] as String? ?? '';
+          return BlocProvider(
+            create: (_) => sl<DietPlanEditorCubit>()
+              ..load(memberId: memberId, memberName: memberName),
+            child: DietPlanEditorPage(memberName: memberName),
           );
         },
       ),

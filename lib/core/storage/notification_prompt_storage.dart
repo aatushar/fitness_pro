@@ -7,9 +7,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 class NotificationPromptStorage {
   static const _justSignedInKey = 'notif_just_signed_in';
   static const _bannerDismissedAtKey = 'notif_banner_dismissed_at';
+  static const _permissionAskedKey = 'notif_permission_asked';
   static const bannerReshowAfter = Duration(days: 3);
 
   Future<SharedPreferences> get _prefs => SharedPreferences.getInstance();
+
+  /// Whether the OS notification-permission dialog was ever requested on
+  /// this install (on first launch, or later from a prompt).
+  Future<bool> hasAskedPermission() async {
+    final prefs = await _prefs;
+    return prefs.getBool(_permissionAskedKey) ?? false;
+  }
+
+  Future<void> markPermissionAsked() async {
+    final prefs = await _prefs;
+    await prefs.setBool(_permissionAskedKey, true);
+  }
 
   Future<void> markJustSignedIn() async {
     final prefs = await _prefs;

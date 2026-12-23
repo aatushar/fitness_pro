@@ -9,5 +9,8 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await setupDependencies();
   runApp(const FitnessProApp());
-  unawaited(sl<PushNotificationService>().start());
+  final push = sl<PushNotificationService>();
+  // First launch after install: ask for notification permission right away.
+  unawaited(push.requestPermissionOnFirstLaunch());
+  unawaited(push.start());
 }

@@ -7,11 +7,13 @@ import '../../../core/theme/app_palette.dart';
 import '../../../data/services/push_notification_service.dart';
 import '../dashboard/dashboard_cards.dart';
 
-/// Dismissible reminder shown on the member dashboard while OS/browser
+/// Dismissible reminder shown at the top of every dashboard while OS/browser
 /// notifications are off, so subscription and workout-plan push alerts
-/// can't reach this device. Dismissing hides it for a few days instead of
-/// forever. Shows nothing once notifications are on, or if dependencies
-/// aren't available (e.g. in an isolated widget test).
+/// can't reach this device. "Enable" shows the OS permission dialog, or opens
+/// the app's notification settings once the OS won't show it again; the
+/// banner re-checks when the app resumes and hides once notifications are on.
+/// Dismissing hides it for a few days instead of forever. Shows nothing if
+/// dependencies aren't available (e.g. in an isolated widget test).
 class NotificationPermissionBanner extends StatefulWidget {
   const NotificationPermissionBanner({super.key});
 
@@ -21,20 +23,36 @@ class NotificationPermissionBanner extends StatefulWidget {
 }
 
 class _NotificationPermissionBannerState
-    extends State<NotificationPermissionBanner> {
+    extends State<NotificationPermissionBanner> with WidgetsBindingObserver {
   bool _visible = false;
   bool _busy = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _check();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Back from the system settings screen: hide once notifications are on.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _visible) _check();
   }
 
   Future<void> _check() async {
     try {
       final authorized = await sl<PushNotificationService>().isAuthorized;
-      if (authorized) return;
+      if (authorized) {
+        if (_visible && mounted) setState(() => _visible = false);
+        return;
+      }
       final shouldShow =
           await sl<NotificationPromptStorage>().shouldShowBanner();
       if (shouldShow && mounted) setState(() => _visible = true);
@@ -55,9 +73,9 @@ class _NotificationPermissionBannerState
   Future<void> _enable() async {
     setState(() => _busy = true);
     try {
-      await sl<PushNotificationService>().start();
-      final authorized = await sl<PushNotificationService>().isAuthorized;
-      if (authorized && mounted) setState(() => _visible = false);
+      final enabled =
+          await sl<PushNotificationService>().enableNotifications();
+      if (enabled && mounted) setState(() => _visible = false);
     } catch (_) {
       // Stays visible; the user can try again.
     } finally {

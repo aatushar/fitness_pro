@@ -8,6 +8,7 @@ import '../../../domain/entities/bmi_record_entity.dart';
 import '../../blocs/age/age_cubit.dart';
 import '../../blocs/bmi/bmi_cubit.dart';
 import '../dashboard/dashboard_cards.dart';
+import '../details_sheet.dart';
 import 'bmi_gauge.dart';
 import 'bmi_graph.dart';
 import 'bmi_input_sheet.dart';
@@ -49,7 +50,6 @@ class BmiCard extends StatelessWidget {
     return BlocBuilder<BmiCubit, BmiState>(
       builder: (context, state) {
         final latest = state.overview?.latest;
-        final history = state.overview?.history ?? const <BmiRecordEntity>[];
         final busy = state.status == BmiStatus.loading ||
             state.status == BmiStatus.saving;
 
@@ -111,11 +111,87 @@ class BmiCard extends StatelessWidget {
                   style: TextStyle(fontSize: 12, color: palette.textMuted),
                 )
               else
-                _BmiDetails(latest: latest, history: history),
+                _BmiSummary(latest: latest, onTap: () => _showDetails(context)),
             ],
           ),
         );
       },
+    );
+  }
+
+  /// Gauge, age, healthy range and BMI graph in a bottom sheet; follows the
+  /// cubit so an update saved meanwhile shows up there too.
+  void _showDetails(BuildContext context) {
+    showDetailsSheet(
+      context,
+      title: 'BMI'.tr(context),
+      providers: [
+        BlocProvider<BmiCubit>.value(value: context.read<BmiCubit>()),
+        BlocProvider<AgeCubit>.value(value: context.read<AgeCubit>()),
+      ],
+      builder: (_) => BlocBuilder<BmiCubit, BmiState>(
+        builder: (context, state) {
+          final latest = state.overview?.latest;
+          if (latest == null) return const SizedBox.shrink();
+          return _BmiDetails(
+            latest: latest,
+            history: state.overview?.history ?? const [],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Only the latest BMI and its category.
+class _BmiSummary extends StatelessWidget {
+  final BmiRecordEntity latest;
+  final VoidCallback onTap;
+  const _BmiSummary({required this.latest, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final color = bmiColor(latest.category);
+    return TapForDetails(
+      onTap: onTap,
+      hint: 'Tap to see details'.tr(context),
+      child: Row(children: [
+        Flexible(
+          child: Text.rich(TextSpan(children: [
+            TextSpan(
+              text: AppStrings.digits(latest.bmi.toStringAsFixed(1)),
+              style: TextStyle(
+                fontSize: 32,
+                fontWeight: FontWeight.w800,
+                color: color,
+              ),
+            ),
+            TextSpan(
+              text: '  kg/m²',
+              style: TextStyle(fontSize: 11, color: palette.textMuted),
+            ),
+          ])),
+        ),
+        const SizedBox(width: 10),
+        Flexible(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              latest.category.label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+          ),
+        ),
+      ]),
     );
   }
 }

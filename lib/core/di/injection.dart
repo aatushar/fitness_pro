@@ -14,6 +14,17 @@ import '../../data/datasources/notification_remote_datasource.dart';
 import '../../data/datasources/profile_remote_datasource.dart';
 import '../../data/datasources/subscription_remote_datasource.dart';
 import '../../data/datasources/workout_remote_datasource.dart';
+import '../../data/datasources/diet_remote_datasource.dart';
+import '../../data/repositories/diet_repository_impl.dart';
+import '../../domain/repositories/diet_repository.dart';
+import '../../domain/usecases/delete_member_diet_plan_usecase.dart';
+import '../../domain/usecases/get_member_diet_plan_usecase.dart';
+import '../../domain/usecases/get_my_diet_day_usecase.dart';
+import '../../domain/usecases/get_my_diet_plan_usecase.dart';
+import '../../domain/usecases/save_member_diet_plan_usecase.dart';
+import '../../presentation/blocs/diet/diet_plan_editor_cubit.dart';
+import '../../presentation/blocs/diet/my_diet_plan_cubit.dart';
+import '../../presentation/blocs/diet/today_diet_cubit.dart';
 import '../../data/repositories/account_repository_impl.dart';
 import '../../data/repositories/admin_repository_impl.dart';
 import '../../data/repositories/age_repository_impl.dart';
@@ -119,6 +130,7 @@ Future<void> setupDependencies() async {
         sl<Dio>(),
         sl<TokenStorage>(),
         sl<LocalReminderScheduler>(),
+        sl<NotificationPromptStorage>(),
       ));
 
   // Datasources
@@ -152,6 +164,9 @@ Future<void> setupDependencies() async {
   );
   sl.registerLazySingleton<WorkoutRemoteDatasource>(
     () => WorkoutRemoteDatasourceImpl(sl<Dio>()),
+  );
+  sl.registerLazySingleton<DietRemoteDatasource>(
+    () => DietRemoteDatasourceImpl(sl<Dio>()),
   );
   sl.registerLazySingleton<ExerciseRemoteDatasource>(
     () => ExerciseRemoteDatasourceImpl(sl<Dio>()),
@@ -192,6 +207,9 @@ Future<void> setupDependencies() async {
   );
   sl.registerLazySingleton<WorkoutRepository>(
     () => WorkoutRepositoryImpl(sl<WorkoutRemoteDatasource>()),
+  );
+  sl.registerLazySingleton<DietRepository>(
+    () => DietRepositoryImpl(sl<DietRemoteDatasource>()),
   );
   sl.registerLazySingleton<ExerciseRepository>(
     () => ExerciseRepositoryImpl(sl<ExerciseRemoteDatasource>()),
@@ -249,6 +267,14 @@ Future<void> setupDependencies() async {
       () => GetMemberWorkoutProgressUseCase(sl<WorkoutRepository>()));
   sl.registerLazySingleton(
       () => GetMembersWorkoutProgressUseCase(sl<WorkoutRepository>()));
+  sl.registerLazySingleton(() => GetMyDietPlanUseCase(sl<DietRepository>()));
+  sl.registerLazySingleton(() => GetMyDietDayUseCase(sl<DietRepository>()));
+  sl.registerLazySingleton(
+      () => GetMemberDietPlanUseCase(sl<DietRepository>()));
+  sl.registerLazySingleton(
+      () => SaveMemberDietPlanUseCase(sl<DietRepository>()));
+  sl.registerLazySingleton(
+      () => DeleteMemberDietPlanUseCase(sl<DietRepository>()));
   sl.registerLazySingleton(() => GetExercisesUseCase(sl<ExerciseRepository>()));
   sl.registerLazySingleton(() => GetExerciseUseCase(sl<ExerciseRepository>()));
   sl.registerLazySingleton(
@@ -309,6 +335,13 @@ Future<void> setupDependencies() async {
         sl<GetMyWorkoutMonthUseCase>(),
         sl<CompleteWorkoutExerciseUseCase>(),
         sl<UncompleteWorkoutExerciseUseCase>(),
+      ));
+  sl.registerFactory(() => TodayDietCubit(sl<GetMyDietDayUseCase>()));
+  sl.registerFactory(() => MyDietPlanCubit(sl<GetMyDietPlanUseCase>()));
+  sl.registerFactory(() => DietPlanEditorCubit(
+        sl<GetMemberDietPlanUseCase>(),
+        sl<SaveMemberDietPlanUseCase>(),
+        sl<DeleteMemberDietPlanUseCase>(),
       ));
   sl.registerFactory(() => ExerciseLibraryCubit(
         sl<GetExercisesUseCase>(),

@@ -7,10 +7,12 @@ import '../../../core/theme/app_palette.dart';
 import '../../../domain/entities/age_breakdown.dart';
 import '../../blocs/age/age_cubit.dart';
 import '../dashboard/dashboard_cards.dart';
+import '../details_sheet.dart';
 import '../../../core/l10n/app_strings.dart';
 
-/// Dashboard card: the user's saved birth date/time, their age with a live
-/// seconds counter, and totals since birth. Needs an [AgeCubit] above it.
+/// Dashboard card: just the user's age in years. Tapping it opens the full
+/// breakdown (live seconds counter, totals since birth) in a bottom sheet.
+/// Needs an [AgeCubit] above it.
 class AgeCalculatorCard extends StatefulWidget {
   const AgeCalculatorCard({super.key});
 
@@ -19,21 +21,12 @@ class AgeCalculatorCard extends StatefulWidget {
 }
 
 class _AgeCalculatorCardState extends State<AgeCalculatorCard> {
-  Timer? _timer;
-  DateTime _now = DateTime.now();
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _now = DateTime.now());
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
+  void _showDetails(DateTime birth) {
+    showDetailsSheet(
+      context,
+      title: 'Age Calculator'.tr(context),
+      builder: (_) => _LiveAgeDetails(birth: birth),
+    );
   }
 
   Future<void> _pick(DateTime? current) async {
@@ -135,16 +128,78 @@ class _AgeCalculatorCardState extends State<AgeCalculatorCard> {
                   style: TextStyle(fontSize: 12, color: palette.textMuted),
                 )
               else
-                _AgeDetails(
-                  birth: birth,
-                  age: AgeBreakdown.between(birth, _now),
-                ),
+                _AgeSummary(birth: birth, onTap: () => _showDetails(birth)),
             ],
           ),
         );
       },
     );
   }
+}
+
+/// Only the age in years, e.g. "25 years old".
+class _AgeSummary extends StatelessWidget {
+  final DateTime birth;
+  final VoidCallback onTap;
+  const _AgeSummary({required this.birth, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final years = AgeBreakdown.between(birth, DateTime.now()).years;
+    return TapForDetails(
+      onTap: onTap,
+      hint: 'Tap to see details'.tr(context),
+      child: Text.rich(TextSpan(children: [
+        TextSpan(
+          text: AppStrings.digits('$years'),
+          style: const TextStyle(
+            fontSize: 32,
+            fontWeight: FontWeight.w800,
+            color: AppColors.purple,
+          ),
+        ),
+        TextSpan(
+          text: ' ${AppStrings.t(context, 'years old', 'বছর বয়স')}',
+          style: TextStyle(fontSize: 14, color: palette.textMuted),
+        ),
+      ])),
+    );
+  }
+}
+
+/// The full breakdown shown in the details sheet, ticking every second.
+class _LiveAgeDetails extends StatefulWidget {
+  final DateTime birth;
+  const _LiveAgeDetails({required this.birth});
+
+  @override
+  State<_LiveAgeDetails> createState() => _LiveAgeDetailsState();
+}
+
+class _LiveAgeDetailsState extends State<_LiveAgeDetails> {
+  Timer? _timer;
+  DateTime _now = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _now = DateTime.now());
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _AgeDetails(
+        birth: widget.birth,
+        age: AgeBreakdown.between(widget.birth, _now),
+      );
 }
 
 class _AgeDetails extends StatelessWidget {

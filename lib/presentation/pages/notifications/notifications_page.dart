@@ -187,6 +187,10 @@ class _NotificationTile extends StatelessWidget {
           (Icons.schedule_rounded, AppColors.warning),
         'SUBSCRIPTION_EXPIRED' =>
           (Icons.error_outline_rounded, AppColors.danger),
+        'WORKOUT_PLAN_UPDATED' =>
+          (Icons.fitness_center_rounded, AppColors.purple),
+        'DIET_PLAN_UPDATED' =>
+          (Icons.restaurant_menu_rounded, AppColors.success),
         _ => (Icons.notifications_none_rounded, AppColors.purple),
       };
 

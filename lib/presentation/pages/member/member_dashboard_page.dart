@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/di/injection.dart';
@@ -9,6 +7,8 @@ import '../../../core/theme/app_palette.dart';
 import '../../../data/services/push_notification_service.dart';
 import '../../blocs/age/age_cubit.dart';
 import '../../blocs/bmi/bmi_cubit.dart';
+import '../../blocs/diet/today_diet_cubit.dart';
+import '../../widgets/diet/today_diet_card.dart';
 import '../../blocs/notifications/notifications_cubit.dart';
 import '../../blocs/subscription/my_subscription_cubit.dart';
 import '../../blocs/workout/weekly_workout_cubit.dart';
@@ -17,6 +17,7 @@ import '../../../domain/entities/workout_exercise_entity.dart';
 import '../../widgets/age/age_calculator_card.dart';
 import '../../widgets/app_bottom_nav.dart';
 import '../../widgets/bmi/bmi_card.dart';
+import '../../widgets/bmi/body_stats.dart';
 import '../../widgets/dashboard/dashboard_cards.dart';
 import '../../widgets/dashboard/dashboard_header.dart';
 import '../../widgets/dashboard/dashboard_scaffold.dart';
@@ -26,27 +27,6 @@ import '../../widgets/subscription/member_subscription_card.dart';
 import '../../widgets/workout/muscle_group_style.dart';
 import '../../widgets/section_title.dart';
 import '../../../core/l10n/app_strings.dart';
-
-// ── Sample data — later API থেকে আসবে ─────────────────────────
-
-const double _height = 175;
-const double _weight = 68;
-const double _goalWeight = 65;
-
-class _WeightPoint {
-  final String month;
-  final double weight;
-  const _WeightPoint(this.month, this.weight);
-}
-
-const _weightHistory = [
-  _WeightPoint('May', 74.0),
-  _WeightPoint('Jun', 73.0),
-  _WeightPoint('Jul', 71.5),
-  _WeightPoint('Aug', 70.0),
-  _WeightPoint('Sep', 69.0),
-  _WeightPoint('Oct', 68.0),
-];
 
 const _navItems = [
   AppNavItem(Icons.grid_view_rounded, 'Home'),
@@ -89,7 +69,7 @@ class _MemberDashboardPageState extends State<MemberDashboardPage> {
             'Get workout plan updates and subscription reminders the moment they happen.'
                 .tr(context),
       );
-      if (enable) await sl<PushNotificationService>().start();
+      if (enable) await sl<PushNotificationService>().enableNotifications();
     } catch (_) {
       // DI not ready — skip the prompt silently.
     }
@@ -106,6 +86,7 @@ class _MemberDashboardPageState extends State<MemberDashboardPage> {
         context.read<AgeCubit>().load(),
         context.read<BmiCubit>().load(),
         context.read<WeeklyWorkoutCubit>().load(),
+        context.read<TodayDietCubit>().load(),
       ]),
       children: [
         DashboardHeader(
@@ -114,6 +95,14 @@ class _MemberDashboardPageState extends State<MemberDashboardPage> {
         SizedBox(height: 20),
         NotificationPermissionBanner(),
         MemberSubscriptionCard(),
+        SizedBox(height: 20),
+        SectionTitle("Today's Workout".tr(context)),
+        SizedBox(height: 10),
+        _WorkoutCard(),
+        SizedBox(height: 20),
+        SectionTitle(AppStrings.t(context, 'Diet Plan', 'ডায়েট প্ল্যান')),
+        SizedBox(height: 10),
+        TodayDietCard(),
         SizedBox(height: 20),
         AgeCalculatorCard(),
         SizedBox(height: 20),
@@ -125,15 +114,11 @@ class _MemberDashboardPageState extends State<MemberDashboardPage> {
         SizedBox(height: 20),
         SectionTitle('Body Stats'.tr(context)),
         SizedBox(height: 10),
-        _BodyStatsRow(),
+        BodyStatsRow(),
         SizedBox(height: 20),
         SectionTitle('Weight Progress'.tr(context)),
         SizedBox(height: 10),
-        _WeightGraphCard(),
-        SizedBox(height: 20),
-        SectionTitle("Today's Workout".tr(context)),
-        SizedBox(height: 10),
-        _WorkoutCard(),
+        WeightProgressCard(),
         SizedBox(height: 10),
       ],
     );
@@ -180,224 +165,6 @@ class _MyTrainerCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-// ── Body Stats Row ─────────────────────────────────────────────
-
-class _BodyStatsRow extends StatelessWidget {
-  const _BodyStatsRow();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final stats = [
-      ('📏', '${_height.toInt()}', 'cm'.tr(context), 'Height'.tr(context)),
-      ('⚖️', '${_weight.toInt()}', 'kg'.tr(context), 'Weight'.tr(context)),
-      ('🎯', '${_goalWeight.toInt()}', 'kg'.tr(context), 'Goal'.tr(context)),
-    ];
-
-    return Row(
-      children: [
-        for (var i = 0; i < stats.length; i++)
-          Expanded(
-            child: Container(
-              margin: EdgeInsets.only(right: i < stats.length - 1 ? 8 : 0),
-              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: palette.border),
-              ),
-              child: Column(children: [
-                Text(stats[i].$1, style: const TextStyle(fontSize: 18)),
-                const SizedBox(height: 6),
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: stats[i].$2,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: palette.textPrimary,
-                        ),
-                      ),
-                      TextSpan(
-                        text: ' ${stats[i].$3}',
-                        style:
-                            TextStyle(fontSize: 10, color: palette.textMuted),
-                      ),
-                    ],
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  stats[i].$4,
-                  style: TextStyle(fontSize: 9, color: palette.textMuted),
-                ),
-              ]),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-// ── Weight Graph ───────────────────────────────────────────────
-
-class _WeightGraphCard extends StatelessWidget {
-  const _WeightGraphCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final weights = _weightHistory.map((e) => e.weight).toList();
-    final maxW = weights.reduce(math.max);
-    final minW = weights.reduce(math.min);
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: palette.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Last 6 Months'.tr(context),
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: palette.textPrimary,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.purple.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  'Weight (kg)'.tr(context),
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.purple,
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 16),
-
-          // Graph
-          SizedBox(
-            height: 100,
-            width: double.infinity,
-            child: CustomPaint(
-              painter: _WeightGraphPainter(
-                data: weights,
-                minVal: minW - 2,
-                maxVal: maxW + 2,
-                lineColor: AppColors.purple,
-                fillColor: AppColors.purple.withValues(
-                  alpha: context.isDarkTheme ? 0.2 : 0.1,
-                ),
-                dotBorderColor: Theme.of(context).colorScheme.surface,
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 8),
-
-          // Month labels
-          Row(
-            children: [
-              for (final e in _weightHistory)
-                Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      e.month.tr(context),
-                      style: TextStyle(fontSize: 9, color: palette.textMuted),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-
-          const SizedBox(height: 12),
-
-          // Summary
-          Row(
-            children: [
-              _GraphStat(
-                  label: 'Start'.tr(context),
-                  value: '74 kg'.tr(context),
-                  color: palette.textMuted),
-              _GraphStat(
-                  label: 'Lost'.tr(context),
-                  value: '↓ 6 kg'.tr(context),
-                  color: AppColors.success),
-              _GraphStat(
-                  label: 'Current'.tr(context),
-                  value: '68 kg'.tr(context),
-                  color: AppColors.purple),
-              _GraphStat(
-                  label: 'Goal'.tr(context),
-                  value: '65 kg'.tr(context),
-                  color: AppColors.warning),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _GraphStat extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-
-  const _GraphStat({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(children: [
-        Text(
-          value,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: color,
-          ),
-        ),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 9, color: context.palette.textMuted),
-        ),
-      ]),
     );
   }
 }
@@ -584,7 +351,7 @@ class _TodayProgressBar extends StatelessWidget {
         if (day.isFullyDone) ...[
           const SizedBox(height: 6),
           Text(
-            '✓ ${AppStrings.t(context, "Workout complete! Great job.", "ওয়ার্কআউট সম্পন্ন! দারুণ করেছেন।")}',
+            '✓ ${AppStrings.t(context, "Workout complete! Great job.", "ওয়ার্কআউট সম্পন্ন! দারুণ করেছেন।")}',
             style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
@@ -614,7 +381,7 @@ class _TodayExercises extends StatelessWidget {
           AppStrings.t(
               context,
               "Your trainer hasn't set up a workout plan for you yet.",
-              'আপনার ট্রেইনার এখনো কোনো ওয়ার্কআউট প্ল্যান তৈরি করেননি।'),
+              'আপনার ট্রেইনার এখনো কোনো ওয়ার্কআউট প্ল্যান তৈরি করেননি।'),
           style: TextStyle(fontSize: 12, color: palette.textMuted),
         ),
       );
@@ -733,91 +500,4 @@ class _ExerciseRow extends StatelessWidget {
       ]),
     );
   }
-}
-
-// ── Custom Graph Painter ───────────────────────────────────────
-
-class _WeightGraphPainter extends CustomPainter {
-  final List<double> data;
-  final double minVal;
-  final double maxVal;
-  final Color lineColor;
-  final Color fillColor;
-  final Color dotBorderColor;
-
-  _WeightGraphPainter({
-    required this.data,
-    required this.minVal,
-    required this.maxVal,
-    required this.lineColor,
-    required this.fillColor,
-    required this.dotBorderColor,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (data.length < 2) return;
-
-    // Stroke and dot sizes were designed for a 100px-tall graph.
-    final scale = size.shortestSide / 100;
-    final range = maxVal - minVal;
-    final points = <Offset>[
-      for (var i = 0; i < data.length; i++)
-        Offset(
-          i / (data.length - 1) * size.width,
-          size.height - ((data[i] - minVal) / range * size.height),
-        ),
-    ];
-
-    // Fill
-    final fillPath = Path()..moveTo(points.first.dx, size.height);
-    for (final p in points) {
-      fillPath.lineTo(p.dx, p.dy);
-    }
-    fillPath
-      ..lineTo(points.last.dx, size.height)
-      ..close();
-    canvas.drawPath(fillPath, Paint()..color = fillColor);
-
-    // Line
-    final linePaint = Paint()
-      ..color = lineColor
-      ..strokeWidth = 2.5 * scale
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final linePath = Path()..moveTo(points.first.dx, points.first.dy);
-    for (var i = 1; i < points.length; i++) {
-      final midX = (points[i - 1].dx + points[i].dx) / 2;
-      linePath.cubicTo(
-        midX,
-        points[i - 1].dy,
-        midX,
-        points[i].dy,
-        points[i].dx,
-        points[i].dy,
-      );
-    }
-    canvas.drawPath(linePath, linePaint);
-
-    // Dots
-    final dotRadius = 3.5 * scale;
-    final dotFill = Paint()..color = lineColor;
-    final dotBorder = Paint()
-      ..color = dotBorderColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5 * scale;
-    for (final p in points) {
-      canvas.drawCircle(p, dotRadius, dotFill);
-      canvas.drawCircle(p, dotRadius, dotBorder);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_WeightGraphPainter old) =>
-      old.data != data ||
-      old.lineColor != lineColor ||
-      old.fillColor != fillColor ||
-      old.dotBorderColor != dotBorderColor;
 }

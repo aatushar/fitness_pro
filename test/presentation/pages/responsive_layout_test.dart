@@ -1,3 +1,14 @@
+import 'package:fitness_pro/domain/entities/diet_plan_entity.dart';
+import 'package:fitness_pro/domain/usecases/delete_member_diet_plan_usecase.dart';
+import 'package:fitness_pro/domain/usecases/get_member_diet_plan_usecase.dart';
+import 'package:fitness_pro/domain/usecases/get_my_diet_day_usecase.dart';
+import 'package:fitness_pro/domain/usecases/get_my_diet_plan_usecase.dart';
+import 'package:fitness_pro/domain/usecases/save_member_diet_plan_usecase.dart';
+import 'package:fitness_pro/presentation/blocs/diet/diet_plan_editor_cubit.dart';
+import 'package:fitness_pro/presentation/blocs/diet/my_diet_plan_cubit.dart';
+import 'package:fitness_pro/presentation/blocs/diet/today_diet_cubit.dart';
+import 'package:fitness_pro/presentation/pages/diet/diet_plan_editor_page.dart';
+import 'package:fitness_pro/presentation/pages/diet/my_diet_plan_page.dart';
 import 'package:fitness_pro/domain/entities/birth_info_entity.dart';
 import 'package:fitness_pro/domain/usecases/get_birth_info_usecase.dart';
 import 'package:fitness_pro/domain/usecases/save_birth_info_usecase.dart';
@@ -232,6 +243,53 @@ FakeSubscriptionRepository _gymMembers() => FakeSubscriptionRepository()
       ),
   ];
 
+
+/// A weekly diet chart with a Bangla meal on most days.
+final _dietPlan = DietPlanEntity(
+  id: 1,
+  memberId: 1,
+  memberName: 'Test Member',
+  trainerName: 'Johir Hasan',
+  title: 'Weight loss diet · ওজন কমানো',
+  planType: DietPlanType.weekly,
+  startDate: DateTime(2026, 12, 1),
+  dailyCalories: 1800,
+  waterLiters: 3,
+  notes: 'No sugar. Walk 20 minutes after dinner.',
+  todayDayNumber: 3,
+  meals: [
+    for (var d = 1; d <= 7; d++) ...[
+      DietMealEntity(
+          dayNumber: d,
+          mealType: DietMealType.breakfast,
+          mealTime: '08:00',
+          items: '২টা সেদ্ধ ডিম, ১টা লাল আটার রুটি, ১টা কলা',
+          calories: 420),
+      DietMealEntity(
+          dayNumber: d,
+          mealType: DietMealType.lunch,
+          mealTime: '13:30',
+          items: 'Brown rice, fish curry, mixed vegetables and a salad',
+          calories: 650,
+          notes: 'Less oil'),
+    ],
+  ],
+);
+
+BlocProvider<TodayDietCubit> _todayDiet() => BlocProvider(
+      create: (_) => TodayDietCubit(GetMyDietDayUseCase(FakeDietRepository()
+        ..day = DietDayEntity(
+          date: DateTime(2026, 12, 23),
+          hasPlan: true,
+          planTitle: _dietPlan.title,
+          trainerName: _dietPlan.trainerName,
+          dailyCalories: 1800,
+          waterLiters: 3,
+          totalCalories: 1070,
+          meals: _dietPlan.mealsOn(3),
+        )))
+        ..load(),
+    );
 final _pages = <String, Widget Function()>{
   'Splash': () => const SplashPage(),
   'Welcome': () => _dashboard(const WelcomePage(next: '/signin')),
@@ -263,19 +321,19 @@ final _pages = <String, Widget Function()>{
   'Member dashboard': () => _dashboard(
         const MemberDashboardPage(),
         username: 'Mohammad Rakibul Hasan',
-        extra: [_mySubscription(activeSubscription), _weeklyWorkout()],
+        extra: [_mySubscription(activeSubscription), _weeklyWorkout(), _todayDiet()],
       ),
   'Member dashboard · ending soon': () => _dashboard(
         const MemberDashboardPage(),
-        extra: [_mySubscription(_expiringSubscription), _weeklyWorkout()],
+        extra: [_mySubscription(_expiringSubscription), _weeklyWorkout(), _todayDiet()],
       ),
   'Member dashboard · expired': () => _dashboard(
         const MemberDashboardPage(),
-        extra: [_mySubscription(_expiredSubscription), _weeklyWorkout()],
+        extra: [_mySubscription(_expiredSubscription), _weeklyWorkout(), _todayDiet()],
       ),
   'Member dashboard · no plan': () => _dashboard(
         const MemberDashboardPage(),
-        extra: [_mySubscription(_noSubscription), _weeklyWorkout()],
+        extra: [_mySubscription(_noSubscription), _weeklyWorkout(), _todayDiet()],
       ),
   'Notifications': () => _dashboard(const NotificationsPage()),
   'Member fees': () => BlocProvider(
@@ -336,6 +394,23 @@ final _pages = <String, Widget Function()>{
         },
         child:
             const WorkoutPlanEditorPage(memberId: 1, memberName: 'Test Member'),
+      ),
+  'My diet chart': () => BlocProvider(
+        create: (_) => MyDietPlanCubit(
+            GetMyDietPlanUseCase(FakeDietRepository()..plan = _dietPlan))
+          ..load(),
+        child: const MyDietPlanPage(),
+      ),
+  'Diet plan editor': () => BlocProvider(
+        create: (_) {
+          final repo = FakeDietRepository()..plan = _dietPlan;
+          return DietPlanEditorCubit(
+            GetMemberDietPlanUseCase(repo),
+            SaveMemberDietPlanUseCase(repo),
+            DeleteMemberDietPlanUseCase(repo),
+          )..load(memberId: 1, memberName: 'Test Member');
+        },
+        child: const DietPlanEditorPage(memberName: 'Test Member'),
       ),
   'Exercise library': () => BlocProvider(
         create: (_) {

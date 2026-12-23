@@ -65,13 +65,18 @@ const _smallWhite = TextStyle(fontSize: 10, color: Colors.white54);
 class _CardShell extends StatelessWidget {
   final List<Color> gradient;
   final Widget child;
-  const _CardShell({required this.gradient, required this.child});
+  final EdgeInsetsGeometry padding;
+  const _CardShell({
+    required this.gradient,
+    required this.child,
+    this.padding = const EdgeInsets.all(20),
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: padding,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: gradient,
@@ -169,14 +174,109 @@ class _SubscriptionDetailsState extends State<_SubscriptionDetails> {
         SubscriptionStatus.none => 'Not subscribed'.tr(context),
       };
 
+  String _noAccessTitle(BuildContext context) =>
+      subscription.status == SubscriptionStatus.expired
+          ? 'Subscription expired'.tr(context)
+          : 'No active subscription'.tr(context);
+
+  Future<void> _payBill() async {
+    final paid = await context.push<bool>(AppRoutes.payBill);
+    if (paid == true && mounted) {
+      context.read<MySubscriptionCubit>().load();
+    }
+  }
+
+  /// Full details of an expired / missing subscription, in a bottom sheet.
+  void _showDetails() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheetContext) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: _CardShell(
+              gradient: _expiredGradient,
+              child: _details(sheetContext, onPay: () {
+                Navigator.of(sheetContext).pop();
+                _payBill();
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (!subscription.hasAccess) return _compactCard(context);
+    return _CardShell(
+      gradient: _activeGradient,
+      child: _details(context, onPay: _payBill),
+    );
+  }
+
+  /// Small card shown while there is no access; tap it for the details.
+  Widget _compactCard(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: _showDetails,
+          child: _CardShell(
+            gradient: _expiredGradient,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.error_outline_rounded,
+                      color: Colors.white, size: 22),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _noAccessTitle(context),
+                        style: const TextStyle(
+                          fontSize: 15, fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text('Tap to see details'.tr(context),
+                          style: const TextStyle(
+                              fontSize: 12, color: Colors.white70)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(Icons.chevron_right_rounded, color: Colors.white),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _details(BuildContext context, {required VoidCallback onPay}) {
     final s = subscription;
     final bad = !s.hasAccess;
 
-    return _CardShell(
-      gradient: bad ? _expiredGradient : _activeGradient,
-      child: Column(
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -246,9 +346,7 @@ class _SubscriptionDetailsState extends State<_SubscriptionDetails> {
             ],
           ] else ...[
             Text(
-              s.status == SubscriptionStatus.expired
-                  ? 'Subscription expired'.tr(context)
-                  : 'No active subscription'.tr(context),
+              _noAccessTitle(context),
               style: const TextStyle(
                 fontSize: 22, fontWeight: FontWeight.w800,
                 color: Colors.white,
@@ -269,12 +367,7 @@ class _SubscriptionDetailsState extends State<_SubscriptionDetails> {
               width: double.infinity,
               height: 42,
               child: FilledButton.icon(
-                onPressed: () async {
-                  final paid = await context.push<bool>(AppRoutes.payBill);
-                  if (paid == true && context.mounted) {
-                    context.read<MySubscriptionCubit>().load();
-                  }
-                },
+                onPressed: onPay,
                 icon: const Icon(Icons.payment_rounded, size: 18),
                 label: FittedBox(
                   fit: BoxFit.scaleDown,
@@ -345,7 +438,6 @@ class _SubscriptionDetailsState extends State<_SubscriptionDetails> {
             ),
           ],
         ],
-      ),
     );
   }
 }

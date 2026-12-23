@@ -144,6 +144,54 @@ class _Body extends StatelessWidget {
   }
 }
 
+/// Trainer tapped a member: open their workout plan or their diet chart.
+Future<void> _choosePlan(
+    BuildContext context, int memberId, String memberName) async {
+  final route = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    useSafeArea: true,
+    builder: (sheetContext) => SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Text(
+              memberName,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: sheetContext.palette.textPrimary,
+              ),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.fitness_center_rounded,
+                color: AppColors.purple),
+            title: Text(AppStrings.t(sheetContext, 'Workout plan', 'ওয়ার্কআউট প্ল্যান')),
+            onTap: () => Navigator.of(sheetContext)
+                .pop(AppRoutes.trainerWorkoutPlanEditor),
+          ),
+          ListTile(
+            leading: const Icon(Icons.restaurant_menu_rounded,
+                color: AppColors.success),
+            title: Text(AppStrings.t(sheetContext, 'Diet plan', 'ডায়েট প্ল্যান')),
+            subtitle: Text(AppStrings.t(sheetContext, 'Daily, weekly or monthly menu',
+                'দৈনিক, সাপ্তাহিক বা মাসিক মেনু')),
+            onTap: () =>
+                Navigator.of(sheetContext).pop(AppRoutes.trainerDietPlanEditor),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (route == null || !context.mounted) return;
+  context.push(route, extra: {'memberId': memberId, 'memberName': memberName});
+}
+
 class _UserTile extends StatelessWidget {
   final ManagedUserEntity user;
   final bool manage;
@@ -177,10 +225,10 @@ class _UserTile extends StatelessWidget {
       ),
       title: user.username,
       subtitle: details,
-      // Trainer's read-only list: tap a member to manage their workout plan.
+      // Trainer's read-only list: tap a member to manage their workout or
+      // diet plan.
       onTap: (!manage && isPlainMember)
-          ? () => context.push(AppRoutes.trainerWorkoutPlanEditor,
-              extra: {'memberId': user.userId, 'memberName': user.username})
+          ? () => _choosePlan(context, user.userId, user.username)
           : null,
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         if (!manage && isPlainMember)

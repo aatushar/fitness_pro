@@ -39,6 +39,13 @@ class AppRoutes {
   /// {'memberId': int, 'memberName': String}.
   static const trainerWorkoutPlanEditor = '/trainer/workout-plan';
 
+  /// Member's own diet chart from their trainer.
+  static const myDietPlan = '/diet-plan';
+
+  /// Trainer writes a member's diet chart; needs `extra`:
+  /// {'memberId': int, 'memberName': String}.
+  static const trainerDietPlanEditor = '/trainer/diet-plan';
+
   /// The exercise library. In selection mode (`extra`: {'selectionMode': true})
   /// pops the chosen `List<ExerciseEntity>`.
   static const exercises = '/exercises';
