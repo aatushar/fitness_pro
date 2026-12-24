@@ -1,13 +1,37 @@
 import '../l10n/app_strings.dart';
 
 const _months = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+const _weekdays = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
 ];
 
 /// `11 Feb 2027`
-String formatDate(DateTime d) => AppStrings.digits(
-    '${d.day} ${_months[d.month - 1].trNow} ${d.year}');
+String formatDate(DateTime d) =>
+    AppStrings.digits('${d.day} ${_months[d.month - 1].trNow} ${d.year}');
+
+/// `Thursday, 11 Feb 2027`
+String formatWeekdayDate(DateTime d) =>
+    '${_weekdays[d.weekday - 1].trNow}, ${formatDate(d)}';
 
 /// `11 Feb, 9:05 AM` (with the year when it is not [now]'s year).
 String formatDateTime(DateTime d, {DateTime? now}) {
@@ -23,8 +47,8 @@ String formatDateTime(DateTime d, {DateTime? now}) {
 /// Whole amounts show no decimals; others show two.
 String formatTaka(double amount) {
   final negative = amount < 0;
-  final fixed = amount.abs().toStringAsFixed(
-      amount == amount.roundToDouble() ? 0 : 2);
+  final fixed =
+      amount.abs().toStringAsFixed(amount == amount.roundToDouble() ? 0 : 2);
   final parts = fixed.split('.');
   final digits = parts[0];
 
@@ -54,3 +78,7 @@ DateTime addMonths(DateTime date, int months) {
   final lastDay = DateTime(year, month + 1, 0).day;
   return DateTime(year, month, date.day > lastDay ? lastDay : date.day);
 }
+
+/// `2026-02-11`: a calendar date as the server's LocalDate expects it.
+String isoDate(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';

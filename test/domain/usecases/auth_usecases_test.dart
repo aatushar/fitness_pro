@@ -15,6 +15,8 @@ void main() {
     await SignupUseCase(repo)(
       username: 'alim',
       email: 'alim@gmail.com',
+      phone: '01712345678',
+      dateOfBirth: DateTime(1998, 4, 14),
       password: 'secret',
       role: ['member'],
     );
@@ -23,13 +25,16 @@ void main() {
     expect(repo.lastArgs, {
       'username': 'alim',
       'email': 'alim@gmail.com',
+      'phone': '01712345678',
+      'dateOfBirth': DateTime(1998, 4, 14),
       'password': 'secret',
       'role': ['member'],
     });
   });
 
   test('SigninUseCase returns the repository user', () async {
-    final user = await SigninUseCase(repo)(username: 'alim', password: 'secret');
+    final user =
+        await SigninUseCase(repo)(username: 'alim', password: 'secret');
 
     expect(user, same(testUser));
     expect(repo.lastArgs, {'username': 'alim', 'password': 'secret'});

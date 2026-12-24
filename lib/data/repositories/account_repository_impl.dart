@@ -1,3 +1,4 @@
+import '../../core/storage/token_storage.dart';
 import '../../domain/entities/address_entity.dart';
 import '../../domain/repositories/account_repository.dart';
 import '../datasources/account_remote_datasource.dart';
@@ -5,21 +6,33 @@ import '../models/address_model.dart';
 
 class AccountRepositoryImpl implements AccountRepository {
   final AccountRemoteDatasource _datasource;
-  AccountRepositoryImpl(this._datasource);
+  final TokenStorage _tokenStorage;
+  AccountRepositoryImpl(this._datasource, this._tokenStorage);
 
   @override
-  Future<void> updateProfile({required String email, String? phone}) =>
+  Future<void> updateProfile({String? email, String? phone}) =>
       _datasource.updateProfile({'email': email, 'phone': phone});
 
+  /// The server signs the user out everywhere on a password change and sends
+  /// this device fresh tokens; saving them keeps it signed in.
   @override
   Future<void> changePassword({
     required String currentPassword,
     required String newPassword,
-  }) =>
-      _datasource.changePassword({
-        'currentPassword': currentPassword,
-        'newPassword': newPassword,
-      });
+  }) async {
+    final result = await _datasource.changePassword({
+      'currentPassword': currentPassword,
+      'newPassword': newPassword,
+    });
+    final access = result.accessToken;
+    final refresh = result.refreshToken;
+    if (access != null && access.isNotEmpty) {
+      await _tokenStorage.saveToken(access);
+    }
+    if (refresh != null && refresh.isNotEmpty) {
+      await _tokenStorage.saveRefreshToken(refresh);
+    }
+  }
 
   @override
   Future<List<AddressEntity>> getAddresses() async =>

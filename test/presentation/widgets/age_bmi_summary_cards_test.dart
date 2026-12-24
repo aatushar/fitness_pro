@@ -34,9 +34,9 @@ Future<void> _pump(
       body: MultiBlocProvider(
         providers: [
           BlocProvider(
-            create: (_) => AgeCubit(
-                GetBirthInfoUseCase(age), SaveBirthInfoUseCase(age))
-              ..load(),
+            create: (_) =>
+                AgeCubit(GetBirthInfoUseCase(age), SaveBirthInfoUseCase(age))
+                  ..load(),
           ),
           BlocProvider.value(value: _bmi),
         ],
@@ -52,12 +52,14 @@ void main() {
       (tester) async {
     final now = DateTime.now();
     final age = FakeAgeRepository()
-      ..info = BirthInfoEntity(
-          birthDateTime: DateTime(now.year - 25, 1, 1, 8, 30));
+      ..info =
+          BirthInfoEntity(birthDateTime: DateTime(now.year - 25, 1, 1, 8, 30));
     await _pump(tester,
         age: age, bmi: FakeBmiRepository(), child: const AgeCalculatorCard());
 
     expect(find.textContaining('years old'), findsOneWidget);
+    expect(find.textContaining('Born 1 Jan ${now.year - 25}'), findsOneWidget,
+        reason: 'the birth date given at sign-up is shown too');
     expect(find.text('Seconds'), findsNothing);
     expect(find.text('Since birth'), findsNothing);
 

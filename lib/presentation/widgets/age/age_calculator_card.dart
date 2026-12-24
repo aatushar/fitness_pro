@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/format/formatters.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../domain/entities/age_breakdown.dart';
@@ -150,20 +151,43 @@ class _AgeSummary extends StatelessWidget {
     return TapForDetails(
       onTap: onTap,
       hint: 'Tap to see details'.tr(context),
-      child: Text.rich(TextSpan(children: [
-        TextSpan(
-          text: AppStrings.digits('$years'),
-          style: const TextStyle(
-            fontSize: 32,
-            fontWeight: FontWeight.w800,
-            color: AppColors.purple,
-          ),
-        ),
-        TextSpan(
-          text: ' ${AppStrings.t(context, 'years old', 'বছর বয়স')}',
-          style: TextStyle(fontSize: 14, color: palette.textMuted),
-        ),
-      ])),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text.rich(TextSpan(children: [
+            TextSpan(
+              text: AppStrings.digits('$years'),
+              style: const TextStyle(
+                fontSize: 32,
+                fontWeight: FontWeight.w800,
+                color: AppColors.purple,
+              ),
+            ),
+            TextSpan(
+              text: ' ${AppStrings.t(context, 'years old', 'বছর বয়স')}',
+              style: TextStyle(fontSize: 14, color: palette.textMuted),
+            ),
+          ])),
+          const SizedBox(height: 4),
+          // The date given at sign-up (or saved here), so the user can see it.
+          Text.rich(TextSpan(children: [
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(end: 6),
+                child: Icon(Icons.cake_outlined,
+                    size: 15, color: palette.textMuted),
+              ),
+            ),
+            TextSpan(
+              text: AppStrings.t(context, 'Born ${formatDate(birth)}',
+                  'জন্মতারিখ: ${formatDate(birth)}'),
+              style: TextStyle(fontSize: 13, color: palette.textMuted),
+            ),
+          ])),
+        ],
+      ),
     );
   }
 }

@@ -8,7 +8,12 @@ part 'signup_request_model.g.dart';
 class SignupRequestModel with _$SignupRequestModel {
   const factory SignupRequestModel({
     required String username,
-    required String email,
+    /// Optional: left out of the JSON when the member gave none.
+    @JsonKey(includeIfNull: false) String? email,
+    required String phone,
+
+    /// `yyyy-MM-dd`.
+    required String dateOfBirth,
     required String password,
     required List<String> role,
     @JsonKey(includeIfNull: false) int? gymsId,

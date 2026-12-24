@@ -32,7 +32,7 @@ class AccountCubit extends Cubit<AccountState> {
   }
 
   /// Each returns null on success, or the message to show on failure.
-  Future<String?> updateProfile({required String email, String? phone}) =>
+  Future<String?> updateProfile({String? email, String? phone}) =>
       _run(() => _repo.updateProfile(email: email, phone: phone), reload: false);
 
   Future<String?> changePassword(String current, String next) => _run(

@@ -21,6 +21,7 @@ class AuthInterceptor extends Interceptor {
   bool _isAuthCall(String path) =>
       path.contains('/api/auth/signin') ||
       path.contains('/api/auth/signup') ||
+      path.contains('/api/auth/forgot-password') ||
       path.contains('/api/auth/refresh-token');
 
   @override
@@ -43,7 +44,8 @@ class AuthInterceptor extends Interceptor {
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
-    final alreadyRetried = err.requestOptions.extra['retriedAfterRefresh'] == true;
+    final alreadyRetried =
+        err.requestOptions.extra['retriedAfterRefresh'] == true;
     if (err.response?.statusCode != 401 ||
         _isAuthCall(err.requestOptions.path) ||
         alreadyRetried) {

@@ -63,6 +63,7 @@ import '../../domain/usecases/get_members_workout_progress_usecase.dart';
 import '../../domain/usecases/get_my_workout_month_usecase.dart';
 import '../../domain/usecases/initiate_payment_usecase.dart';
 import '../../domain/usecases/get_member_subscriptions_usecase.dart';
+import '../../domain/usecases/get_renewals_due_usecase.dart';
 import '../../domain/usecases/get_my_subscription_usecase.dart';
 import '../../domain/usecases/get_notifications_usecase.dart';
 import '../../domain/usecases/get_profile_usecase.dart';
@@ -73,6 +74,7 @@ import '../../domain/usecases/save_bmi_usecase.dart';
 import '../../domain/usecases/signin_usecase.dart';
 import '../../domain/usecases/signout_usecase.dart';
 import '../../domain/usecases/signup_usecase.dart';
+import '../../domain/usecases/reset_password_with_date_of_birth_usecase.dart';
 import '../../domain/usecases/uncomplete_workout_exercise_usecase.dart';
 import '../../domain/usecases/update_exercise_usecase.dart';
 import '../../domain/usecases/get_my_workout_week_usecase.dart';
@@ -96,6 +98,7 @@ import '../../presentation/blocs/exercise/exercise_library_cubit.dart';
 import '../../presentation/blocs/locale/locale_cubit.dart';
 import '../../presentation/blocs/notifications/notifications_cubit.dart';
 import '../../presentation/blocs/profile/profile_bloc.dart';
+import '../../presentation/blocs/forgot_password/forgot_password_cubit.dart';
 import '../../presentation/blocs/subscription/member_fees_cubit.dart';
 import '../../presentation/blocs/subscription/my_subscription_cubit.dart';
 import '../../presentation/blocs/theme/theme_cubit.dart';
@@ -200,7 +203,8 @@ Future<void> setupDependencies() async {
     () => AdminRepositoryImpl(sl<AdminRemoteDatasource>()),
   );
   sl.registerLazySingleton<AccountRepository>(
-    () => AccountRepositoryImpl(sl<AccountRemoteDatasource>()),
+    () => AccountRepositoryImpl(
+        sl<AccountRemoteDatasource>(), sl<TokenStorage>()),
   );
   sl.registerLazySingleton<BillingRepository>(
     () => BillingRepositoryImpl(sl<BillingRemoteDatasource>()),
@@ -222,12 +226,18 @@ Future<void> setupDependencies() async {
     () => SignoutUseCase(sl<AuthRepository>(), sl<ReminderScheduler>()),
   );
   sl.registerLazySingleton(() => GetSavedUsernameUseCase(sl<AuthRepository>()));
+  sl.registerLazySingleton(
+    () => ResetPasswordWithDateOfBirthUseCase(sl<AuthRepository>()),
+  );
   sl.registerLazySingleton(() => GetProfileUseCase(sl<ProfileRepository>()));
   sl.registerLazySingleton(
     () => GetMySubscriptionUseCase(sl<SubscriptionRepository>()),
   );
   sl.registerLazySingleton(
     () => GetMemberSubscriptionsUseCase(sl<SubscriptionRepository>()),
+  );
+  sl.registerLazySingleton(
+    () => GetRenewalsDueUseCase(sl<SubscriptionRepository>()),
   );
   sl.registerLazySingleton(
     () => ActivateSubscriptionUseCase(sl<SubscriptionRepository>()),
@@ -290,6 +300,9 @@ Future<void> setupDependencies() async {
         sl<SigninUseCase>(),
         sl<SignoutUseCase>(),
       ));
+  sl.registerFactory(
+    () => ForgotPasswordCubit(sl<ResetPasswordWithDateOfBirthUseCase>()),
+  );
   sl.registerFactory(() => ProfileBloc(sl<GetProfileUseCase>()));
   sl.registerFactory(() => CurrentUserCubit(sl<GetSavedUsernameUseCase>()));
   sl.registerFactory(() => MySubscriptionCubit(
@@ -312,7 +325,10 @@ Future<void> setupDependencies() async {
         sl<GetBmiUseCase>(),
         sl<SaveBmiUseCase>(),
       ));
-  sl.registerFactory(() => AdminDashboardCubit(sl<AdminRepository>()));
+  sl.registerFactory(() => AdminDashboardCubit(
+        sl<AdminRepository>(),
+        sl<GetRenewalsDueUseCase>(),
+      ));
   sl.registerFactory(() => AdminUsersCubit(sl<AdminRepository>()));
   sl.registerFactory(
     () => AdminUsersCubit(sl<AdminRepository>(), trainerMode: true),

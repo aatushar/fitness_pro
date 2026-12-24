@@ -21,7 +21,14 @@ SignupRequestModel _$SignupRequestModelFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$SignupRequestModel {
   String get username => throw _privateConstructorUsedError;
-  String get email => throw _privateConstructorUsedError;
+
+  /// Optional: left out of the JSON when the member gave none.
+  @JsonKey(includeIfNull: false)
+  String? get email => throw _privateConstructorUsedError;
+  String get phone => throw _privateConstructorUsedError;
+
+  /// `yyyy-MM-dd`.
+  String get dateOfBirth => throw _privateConstructorUsedError;
   String get password => throw _privateConstructorUsedError;
   List<String> get role => throw _privateConstructorUsedError;
   @JsonKey(includeIfNull: false)
@@ -45,7 +52,9 @@ abstract class $SignupRequestModelCopyWith<$Res> {
   @useResult
   $Res call(
       {String username,
-      String email,
+      @JsonKey(includeIfNull: false) String? email,
+      String phone,
+      String dateOfBirth,
       String password,
       List<String> role,
       @JsonKey(includeIfNull: false) int? gymsId});
@@ -67,7 +76,9 @@ class _$SignupRequestModelCopyWithImpl<$Res, $Val extends SignupRequestModel>
   @override
   $Res call({
     Object? username = null,
-    Object? email = null,
+    Object? email = freezed,
+    Object? phone = null,
+    Object? dateOfBirth = null,
     Object? password = null,
     Object? role = null,
     Object? gymsId = freezed,
@@ -77,9 +88,17 @@ class _$SignupRequestModelCopyWithImpl<$Res, $Val extends SignupRequestModel>
           ? _value.username
           : username // ignore: cast_nullable_to_non_nullable
               as String,
-      email: null == email
+      email: freezed == email
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
+              as String?,
+      phone: null == phone
+          ? _value.phone
+          : phone // ignore: cast_nullable_to_non_nullable
+              as String,
+      dateOfBirth: null == dateOfBirth
+          ? _value.dateOfBirth
+          : dateOfBirth // ignore: cast_nullable_to_non_nullable
               as String,
       password: null == password
           ? _value.password
@@ -107,7 +126,9 @@ abstract class _$$SignupRequestModelImplCopyWith<$Res>
   @useResult
   $Res call(
       {String username,
-      String email,
+      @JsonKey(includeIfNull: false) String? email,
+      String phone,
+      String dateOfBirth,
       String password,
       List<String> role,
       @JsonKey(includeIfNull: false) int? gymsId});
@@ -127,7 +148,9 @@ class __$$SignupRequestModelImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? username = null,
-    Object? email = null,
+    Object? email = freezed,
+    Object? phone = null,
+    Object? dateOfBirth = null,
     Object? password = null,
     Object? role = null,
     Object? gymsId = freezed,
@@ -137,9 +160,17 @@ class __$$SignupRequestModelImplCopyWithImpl<$Res>
           ? _value.username
           : username // ignore: cast_nullable_to_non_nullable
               as String,
-      email: null == email
+      email: freezed == email
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
+              as String?,
+      phone: null == phone
+          ? _value.phone
+          : phone // ignore: cast_nullable_to_non_nullable
+              as String,
+      dateOfBirth: null == dateOfBirth
+          ? _value.dateOfBirth
+          : dateOfBirth // ignore: cast_nullable_to_non_nullable
               as String,
       password: null == password
           ? _value.password
@@ -162,7 +193,9 @@ class __$$SignupRequestModelImplCopyWithImpl<$Res>
 class _$SignupRequestModelImpl implements _SignupRequestModel {
   const _$SignupRequestModelImpl(
       {required this.username,
-      required this.email,
+      @JsonKey(includeIfNull: false) this.email,
+      required this.phone,
+      required this.dateOfBirth,
       required this.password,
       required final List<String> role,
       @JsonKey(includeIfNull: false) this.gymsId})
@@ -173,8 +206,17 @@ class _$SignupRequestModelImpl implements _SignupRequestModel {
 
   @override
   final String username;
+
+  /// Optional: left out of the JSON when the member gave none.
   @override
-  final String email;
+  @JsonKey(includeIfNull: false)
+  final String? email;
+  @override
+  final String phone;
+
+  /// `yyyy-MM-dd`.
+  @override
+  final String dateOfBirth;
   @override
   final String password;
   final List<String> _role;
@@ -191,7 +233,7 @@ class _$SignupRequestModelImpl implements _SignupRequestModel {
 
   @override
   String toString() {
-    return 'SignupRequestModel(username: $username, email: $email, password: $password, role: $role, gymsId: $gymsId)';
+    return 'SignupRequestModel(username: $username, email: $email, phone: $phone, dateOfBirth: $dateOfBirth, password: $password, role: $role, gymsId: $gymsId)';
   }
 
   @override
@@ -202,6 +244,9 @@ class _$SignupRequestModelImpl implements _SignupRequestModel {
             (identical(other.username, username) ||
                 other.username == username) &&
             (identical(other.email, email) || other.email == email) &&
+            (identical(other.phone, phone) || other.phone == phone) &&
+            (identical(other.dateOfBirth, dateOfBirth) ||
+                other.dateOfBirth == dateOfBirth) &&
             (identical(other.password, password) ||
                 other.password == password) &&
             const DeepCollectionEquality().equals(other._role, _role) &&
@@ -210,8 +255,15 @@ class _$SignupRequestModelImpl implements _SignupRequestModel {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, username, email, password,
-      const DeepCollectionEquality().hash(_role), gymsId);
+  int get hashCode => Object.hash(
+      runtimeType,
+      username,
+      email,
+      phone,
+      dateOfBirth,
+      password,
+      const DeepCollectionEquality().hash(_role),
+      gymsId);
 
   /// Create a copy of SignupRequestModel
   /// with the given fields replaced by the non-null parameter values.
@@ -233,7 +285,9 @@ class _$SignupRequestModelImpl implements _SignupRequestModel {
 abstract class _SignupRequestModel implements SignupRequestModel {
   const factory _SignupRequestModel(
           {required final String username,
-          required final String email,
+          @JsonKey(includeIfNull: false) final String? email,
+          required final String phone,
+          required final String dateOfBirth,
           required final String password,
           required final List<String> role,
           @JsonKey(includeIfNull: false) final int? gymsId}) =
@@ -244,8 +298,17 @@ abstract class _SignupRequestModel implements SignupRequestModel {
 
   @override
   String get username;
+
+  /// Optional: left out of the JSON when the member gave none.
   @override
-  String get email;
+  @JsonKey(includeIfNull: false)
+  String? get email;
+  @override
+  String get phone;
+
+  /// `yyyy-MM-dd`.
+  @override
+  String get dateOfBirth;
   @override
   String get password;
   @override

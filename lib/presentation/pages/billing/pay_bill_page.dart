@@ -7,13 +7,11 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../blocs/billing/billing_cubit.dart';
 import 'payment_checkout_page.dart';
+import '../../../core/billing/pricing.dart';
 import '../../../core/l10n/app_strings.dart';
 
-/// Mirrors the backend's `app.subscription.price-per-month` (application.properties)
-/// — only used to preview the amount; the real charge is always computed server-side.
-const double _pricePerMonth = 1000;
-
-const _durations = [1, 3, 6, 12];
+const double _pricePerMonth = kPricePerMonthBdt;
+const _durations = kSubscriptionDurations;
 
 /// Member's self-service bill payment: pick a duration, then pay online via
 /// ShurjoPay's hosted checkout (bKash/Nagad/card chosen on that page). Needs a

@@ -1,44 +1,58 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import '../../../core/layout/responsive.dart';
+import '../../../core/router/push_once.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
+import '../../../core/theme/app_tokens.dart';
 import '../../../core/l10n/app_strings.dart';
 
 // Building blocks shared by the role dashboards (owner, admin, trainer, member).
 
-/// Bordered surface card that follows the theme.
+/// Bordered surface card that follows the theme. With [onTap] the whole
+/// card is one button.
 class SurfaceCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
+  final VoidCallback? onTap;
+
+  /// Read out instead of the card's text when it is tappable.
+  final String? semanticLabel;
 
   const SurfaceCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(AppSpacing.lg),
+    this.onTap,
+    this.semanticLabel,
   });
 
   @override
   Widget build(BuildContext context) {
+    final body = Padding(padding: padding, child: child);
     return Container(
       width: double.infinity,
-      padding: padding,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadius.lgAll,
         border: Border.all(color: context.palette.border),
         // A soft lift on the light theme; dark cards stay flat.
-        boxShadow: context.isDarkTheme
-            ? null
-            : [
-                BoxShadow(
-                  color: AppColors.purple.withValues(alpha: 0.07),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+        boxShadow: AppShadows.card(dark: context.isDarkTheme),
       ),
-      child: child,
+      child: onTap == null
+          ? body
+          : Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: AppRadius.lgAll,
+                child: Semantics(
+                  button: true,
+                  label: semanticLabel,
+                  excludeSemantics: semanticLabel != null,
+                  child: body,
+                ),
+              ),
+            ),
     );
   }
 }
@@ -65,14 +79,8 @@ class GradientHeroCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.purple.withValues(alpha: 0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        borderRadius: AppRadius.xlAll,
+        boxShadow: AppShadows.glow(),
       ),
       child: Stack(children: [
         // Decorative glow circles, tucked into the corners.
@@ -84,7 +92,7 @@ class GradientHeroCard extends StatelessWidget {
           left: -28, bottom: -52,
           child: _GlowCircle(size: 110, alpha: 0.07),
         ),
-        Padding(padding: const EdgeInsets.all(20), child: child),
+        Padding(padding: const EdgeInsets.all(AppSpacing.xl), child: child),
       ]),
     );
   }
@@ -107,7 +115,7 @@ class _GlowCircle extends StatelessWidget {
       );
 }
 
-/// Small uppercase caption, big value and a note — the usual hero content.
+/// Small caption, big value and a note — the usual hero content.
 class HeroFigure extends StatelessWidget {
   final String caption;
   final String value;
@@ -129,8 +137,8 @@ class HeroFigure extends StatelessWidget {
       children: [
         Text(caption.tr(context),
           style: TextStyle(
-            fontSize: 9, fontWeight: FontWeight.w600,
-            color: Colors.white60, letterSpacing: AppStrings.spacing(0.08),
+            fontSize: 10, fontWeight: FontWeight.w600,
+            color: Colors.white70, letterSpacing: AppStrings.spacing(0.08),
           ),
         ),
         const SizedBox(height: 6),
@@ -139,24 +147,24 @@ class HeroFigure extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: Text(AppStrings.digits(value),
             style: TextStyle(
-              fontSize: 30, fontWeight: FontWeight.w800,
+              fontSize: 34, fontWeight: FontWeight.w800,
               color: Colors.white, letterSpacing: AppStrings.spacing(-0.5),
             ),
           ),
         ),
         const SizedBox(height: 2),
-        Text(note.tr(context), style: const TextStyle(fontSize: 12, color: Colors.white54)),
+        Text(note.tr(context), style: const TextStyle(fontSize: 12, color: Colors.white70)),
         if (badge != null) ...[
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: AppRadius.pillAll,
             ),
             child: Text(badge!.tr(context),
               style: const TextStyle(
-                fontSize: 9, fontWeight: FontWeight.w600,
+                fontSize: 10, fontWeight: FontWeight.w600,
                 color: Colors.white,
               ),
             ),
@@ -177,31 +185,28 @@ class StatItem {
   final String? trend;
   final bool up;
 
+  /// Page the tile opens; null for a tile that only shows its number.
+  final String? route;
+
   const StatItem(this.icon, this.color, this.value, this.label,
-      {this.trend, this.up = true});
+      {this.trend, this.up = true, this.route});
 }
 
-/// 2 tiles per row on phones, 4 per row on tablets / desktop.
+/// As many tiles per row as fit: 2 on phones, 3 or more on wider screens.
 class StatGrid extends StatelessWidget {
   final List<StatItem> items;
-  const StatGrid({super.key, required this.items});
+  final int maxColumns;
+  const StatGrid({super.key, required this.items, this.maxColumns = 4});
 
   @override
   Widget build(BuildContext context) {
-    const spacing = 10.0;
-    return LayoutBuilder(builder: (context, constraints) {
-      final columns = constraints.maxWidth >= Breakpoints.compact ? 4 : 2;
-      final itemWidth =
-          (constraints.maxWidth - spacing * (columns - 1)) / columns;
-      return Wrap(
-        spacing: spacing,
-        runSpacing: spacing,
-        children: [
-          for (final s in items)
-            SizedBox(width: itemWidth, child: _StatTile(stat: s)),
-        ],
-      );
-    });
+    return ResponsiveGrid(
+      minItemWidth: 140,
+      minColumns: 2,
+      maxColumns: maxColumns,
+      spacing: AppSpacing.md,
+      children: [for (final s in items) _StatTile(stat: s)],
+    );
   }
 }
 
@@ -212,27 +217,41 @@ class _StatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final label = stat.label.tr(context);
+    final value = AppStrings.digits(stat.value);
     return SurfaceCard(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.md + 2),
+      onTap: stat.route == null ? null : () => context.pushOnce(stat.route!),
+      semanticLabel: stat.route == null ? null : '$label, $value',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IconBadge(icon: stat.icon, color: stat.color, size: 32),
-          const SizedBox(height: 12),
-          Text(AppStrings.digits(stat.value),
-            style: TextStyle(
-              fontSize: 20, fontWeight: FontWeight.w800,
-              color: palette.textPrimary, letterSpacing: AppStrings.spacing(-0.3),
+          Row(children: [
+            IconBadge(icon: stat.icon, color: stat.color, size: 34),
+            const Spacer(),
+            if (stat.route != null)
+              Icon(Icons.chevron_right_rounded,
+                  size: 18, color: palette.textMuted),
+          ]),
+          const SizedBox(height: AppSpacing.md),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value,
+              style: TextStyle(
+                fontSize: 24, fontWeight: FontWeight.w700,
+                color: palette.textPrimary,
+                letterSpacing: AppStrings.spacing(-0.4),
+              ),
             ),
           ),
-          Text(stat.label.tr(context),
-            style: TextStyle(fontSize: 10, color: palette.textMuted),
-          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(label, style: TextStyle(fontSize: 12, color: palette.textMuted)),
           if (stat.trend != null) ...[
             const SizedBox(height: 2),
             Text(stat.trend!.tr(context),
               style: TextStyle(
-                fontSize: 9, fontWeight: FontWeight.w600,
+                fontSize: 10, fontWeight: FontWeight.w600,
                 color: stat.up ? AppColors.success : AppColors.danger,
               ),
             ),
@@ -262,7 +281,7 @@ class IconBadge extends StatelessWidget {
       width: size, height: size,
       decoration: BoxDecoration(
         color: color.withValues(alpha: context.isDarkTheme ? 0.2 : 0.12),
-        borderRadius: BorderRadius.circular(size * 0.28),
+        borderRadius: BorderRadius.circular(size * 0.3),
       ),
       child: Icon(icon, color: color, size: size / 2),
     );
@@ -276,55 +295,148 @@ class QuickActionItem {
   final String label;
   final Color color;
 
-  /// Page to open on tap; null while the feature is not built yet.
+  /// One line under the label saying what the action does.
+  final String? subtitle;
+
+  /// Page to open on tap; null while the feature is not built yet (the
+  /// tile is then shown disabled).
   final String? route;
-  const QuickActionItem(this.icon, this.label, this.color, {this.route});
+  const QuickActionItem(this.icon, this.label, this.color,
+      {this.route, this.subtitle});
 }
 
-class QuickActionRow extends StatelessWidget {
+/// Shortcut tiles to the pages a role uses most: two per row on phones,
+/// more on wider screens.
+class QuickActionGrid extends StatelessWidget {
   final List<QuickActionItem> items;
-  const QuickActionRow({super.key, required this.items});
+  final int maxColumns;
+  const QuickActionGrid({super.key, required this.items, this.maxColumns = 4});
+
+  @override
+  Widget build(BuildContext context) {
+    return ResponsiveGrid(
+      minItemWidth: 136,
+      minColumns: 2,
+      maxColumns: maxColumns,
+      spacing: AppSpacing.md,
+      children: [for (final item in items) _QuickActionTile(item: item)],
+    );
+  }
+}
+
+class _QuickActionTile extends StatelessWidget {
+  final QuickActionItem item;
+  const _QuickActionTile({required this.item});
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final enabled = item.route != null;
+    final tile = SurfaceCard(
+      padding: const EdgeInsets.all(AppSpacing.md + 2),
+      onTap: enabled ? () => context.pushOnce(item.route!) : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          IconBadge(icon: item.icon, color: item.color, size: 38),
+          const SizedBox(height: AppSpacing.md),
+          Text(item.label.tr(context),
+            style: TextStyle(
+              fontSize: 13, fontWeight: FontWeight.w700,
+              color: palette.textPrimary,
+            ),
+          ),
+          if (item.subtitle != null) ...[
+            const SizedBox(height: AppSpacing.xxs),
+            Text(item.subtitle!.tr(context),
+                style: TextStyle(fontSize: 11, color: palette.textMuted)),
+          ],
+        ],
+      ),
+    );
+    return enabled ? tile : Opacity(opacity: 0.5, child: tile);
+  }
+}
+
+// ── Breakdown bar ──────────────────────────────────────────────
+
+/// One part of a [BreakdownBar], e.g. "Active · 12".
+class BreakdownPart {
+  final String label;
+  final int count;
+  final Color color;
+  final IconData icon;
+  const BreakdownPart(this.label, this.count, this.color, this.icon);
+}
+
+/// How a whole splits into parts: a thin bar with one segment per part,
+/// then a row per part with its icon, name, count and share. The rows carry
+/// the names, so colour is never the only way to tell the parts apart.
+class BreakdownBar extends StatelessWidget {
+  final List<BreakdownPart> parts;
+  const BreakdownBar({super.key, required this.parts});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final total = parts.fold<int>(0, (sum, p) => sum + p.count);
+    final shown = [for (final p in parts) if (p.count > 0) p];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (var i = 0; i < items.length; i++)
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(right: i < items.length - 1 ? 8 : 0),
-              child: Material(
-                color: Theme.of(context).colorScheme.surface,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  side: BorderSide(color: palette.border),
-                ),
-                child: InkWell(
-                  onTap: items[i].route == null
-                      ? () {}
-                      : () => context.push(items[i].route!),
-                  borderRadius: BorderRadius.circular(14),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 14, horizontal: 4,
+        ExcludeSemantics(
+          child: ClipRRect(
+            borderRadius: AppRadius.pillAll,
+            child: SizedBox(
+              height: 8,
+              child: shown.isEmpty
+                  ? ColoredBox(color: palette.surfaceAlt)
+                  : Row(
+                      // Stretched, or the childless boxes would be 0px tall.
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < shown.length; i++) ...[
+                          // A 2px gap of card surface between segments.
+                          if (i > 0) const SizedBox(width: 2),
+                          Expanded(
+                            flex: shown[i].count,
+                            child: ColoredBox(color: shown[i].color),
+                          ),
+                        ],
+                      ],
                     ),
-                    child: Column(children: [
-                      IconBadge(icon: items[i].icon, color: items[i].color),
-                      const SizedBox(height: 6),
-                      Text(items[i].label.tr(context),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 9, fontWeight: FontWeight.w600,
-                          color: palette.textMuted,
-                        ),
-                      ),
-                    ]),
-                  ),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        for (final p in parts)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs + 1),
+            child: Row(children: [
+              Icon(p.icon, size: 16, color: p.color),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(p.label.tr(context),
+                    style: TextStyle(fontSize: 13, color: palette.textPrimary)),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(AppStrings.digits('${p.count}'),
+                  style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: palette.textPrimary)),
+              SizedBox(
+                width: 48,
+                child: Text(
+                  AppStrings.digits(total == 0
+                      ? '–'
+                      : '${(p.count * 100 / total).round()}%'),
+                  textAlign: TextAlign.end,
+                  style: TextStyle(fontSize: 12, color: palette.textMuted),
                 ),
               ),
-            ),
+            ]),
           ),
       ],
     );
@@ -335,7 +447,8 @@ class QuickActionRow extends StatelessWidget {
 
 enum ChipTone { success, warning, danger, info }
 
-/// Small coloured pill, e.g. "Active" / "Due" / "Low stock".
+/// Small pill, e.g. "Active" / "Due" / "Low stock": a coloured dot for the
+/// state and the label in the text colour, so it reads in both themes.
 class StatusChip extends StatelessWidget {
   final String label;
   final ChipTone tone;
@@ -345,21 +458,33 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final (fg, bg) = switch (tone) {
+    final (dot, bg) = switch (tone) {
       ChipTone.success => (AppColors.success, palette.tintGreen),
       ChipTone.warning => (AppColors.warning, palette.tintAmber),
       ChipTone.danger  => (AppColors.danger, palette.tintRed),
       ChipTone.info    => (AppColors.purple, palette.tintPurple),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: AppRadius.pillAll,
       ),
-      child: Text(label.tr(context),
-        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: fg),
-      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: 6, height: 6,
+          decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 5),
+        Flexible(
+          child: Text(label.tr(context),
+            style: TextStyle(
+              fontSize: 10, fontWeight: FontWeight.w600,
+              color: palette.textPrimary,
+            ),
+          ),
+        ),
+      ]),
     );
   }
 }
@@ -368,23 +493,35 @@ class StatusChip extends StatelessWidget {
 class InitialsAvatar extends StatelessWidget {
   final String initials;
   final Color color;
+  final double size;
 
-  const InitialsAvatar({super.key, required this.initials, required this.color});
+  const InitialsAvatar({
+    super.key,
+    required this.initials,
+    required this.color,
+    this.size = 38,
+  });
+
+  /// The first letter of [name], upper-cased; '?' for an empty name.
+  static String of(String name) {
+    final trimmed = name.trim();
+    return trimmed.isEmpty ? '?' : trimmed.characters.first.toUpperCase();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 38, height: 38,
+      width: size, height: size,
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(size * 0.3),
       ),
       child: Center(
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(initials,
-            style: const TextStyle(
-              fontSize: 12, fontWeight: FontWeight.w700,
+            style: TextStyle(
+              fontSize: size * 0.34, fontWeight: FontWeight.w700,
               color: Colors.white,
             ),
           ),
@@ -417,7 +554,7 @@ class DashboardListTile extends StatelessWidget {
     final row = Row(
       children: [
         leading,
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -428,39 +565,33 @@ class DashboardListTile extends StatelessWidget {
                   color: palette.textPrimary,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(subtitle,
-                style: TextStyle(fontSize: 11, color: palette.textMuted),
-              ),
+              if (subtitle.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(subtitle,
+                  style: TextStyle(fontSize: 11, color: palette.textMuted),
+                ),
+              ],
             ],
           ),
         ),
         if (trailing != null) ...[
-          const SizedBox(width: 8),
-          Flexible(child: trailing!),
+          const SizedBox(width: AppSpacing.sm),
+          // As wide as its content, up to a cap: the name gets the rest of
+          // the row and a long chip label wraps instead of squeezing it.
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 136),
+            child: trailing!,
+          ),
         ],
       ],
     );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm + 2),
       child: SurfaceCard(
-        padding: EdgeInsets.zero,
-        child: onTap == null
-            ? Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                child: row,
-              )
-            : Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: onTap,
-                  borderRadius: BorderRadius.circular(18),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    child: row,
-                  ),
-                ),
-              ),
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md + 2, vertical: AppSpacing.md),
+        onTap: onTap,
+        child: row,
       ),
     );
   }

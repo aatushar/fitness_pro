@@ -3,8 +3,14 @@ class AppRoutes {
   AppRoutes._();
 
   static const splash = '/';
+
+  /// The gym's public website; the first page in a browser, web only.
+  static const landing = '/home';
   static const signin = '/signin';
   static const signup = '/signup';
+
+  /// New password from the phone + date of birth given at sign-up.
+  static const forgotPassword = '/forgot-password';
 
   /// Animated greeting right after sign-in; its `extra` is the dashboard to open next.
   static const welcome = '/welcome';
@@ -29,6 +35,9 @@ class AppRoutes {
   static const payBill = '/pay-bill';
 
   static const adminUsers = '/admin/users';
+
+  /// [adminUsers] showing only the sign-ups waiting for approval.
+  static const pendingSignups = '$adminUsers?filter=pending';
   static const adminGyms = '/admin/gyms';
   static const trainerMembers = '/trainer/members';
 

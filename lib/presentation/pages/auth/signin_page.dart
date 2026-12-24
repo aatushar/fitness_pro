@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/di/injection.dart';
+import '../../../core/format/phone_number.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/router/app_routes.dart';
@@ -44,8 +45,12 @@ class _SigninPageState extends State<SigninPage> {
       );
       return;
     }
+    // Members sign in with their phone; any way of writing it is sent in the
+    // one form the server stores. Anything that is not a phone number goes
+    // as typed, so an older staff account can still use its username.
+    final login = _usernameCtrl.text.trim();
     context.read<AuthBloc>().add(SigninSubmitted(
-          username: _usernameCtrl.text.trim(),
+          username: normalizeMobile(login) ?? login,
           password: _passwordCtrl.text,
         ));
   }
@@ -90,133 +95,139 @@ class _SigninPageState extends State<SigninPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                    Text(
-                      'Welcome back'.tr(context),
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        color: palette.textPrimary,
-                        letterSpacing: AppStrings.spacing(-0.6),
-                      ),
-                    ),
-                    Container(
-                      margin: const EdgeInsets.only(top: 8, bottom: 8),
-                      width: 36,
-                      height: 3,
-                      decoration: BoxDecoration(
-                        color: AppColors.purple,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                    Text(
-                      'Sign in to manage your gym'.tr(context),
-                      style: TextStyle(fontSize: 13, color: palette.textMuted),
-                    ),
-
-                    const SizedBox(height: 28),
-
-                    // ── Fields ─────────────────────────────
-                    LabeledTextField(
-                      label: 'USERNAME OR EMAIL'.tr(context),
-                      controller: _usernameCtrl,
-                      icon: Icons.person_outline_rounded,
-                      hint: 'Enter your username or email'.tr(context),
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                    ),
-                    const SizedBox(height: 16),
-                    LabeledTextField(
-                      label: 'PASSWORD'.tr(context),
-                      controller: _passwordCtrl,
-                      icon: Icons.lock_outline_rounded,
-                      hint: '••••••••',
-                      obscureText: _obscurePass,
-                      textInputAction: TextInputAction.done,
-                      onSubmitted: loading ? null : (_) => _submit(),
-                      suffix: IconButton(
-                        icon: Icon(
-                          _obscurePass
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
-                          color: palette.textMuted,
-                          size: 17,
-                        ),
-                        onPressed: () =>
-                            setState(() => _obscurePass = !_obscurePass),
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        'Forgot password?'.tr(context),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.purple,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 32),
-
-                    // ── Submit button ──────────────────────
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: loading ? null : _submit,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.purple,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          elevation: 0,
-                        ),
-                        child: loading
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  'Sign in'.tr(context),
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 28),
-
-                    LabeledDivider(text: "don't have an account?".tr(context)),
-
-                    const SizedBox(height: 16),
-
-                    Center(
-                      child: TextButton(
-                        onPressed: () => context.go(AppRoutes.signup),
-                        child: Text(
-                          'Create account'.tr(context),
+                        Text(
+                          'Welcome back'.tr(context),
                           style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.purple,
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            color: palette.textPrimary,
+                            letterSpacing: AppStrings.spacing(-0.6),
                           ),
                         ),
-                      ),
-                    ),
+                        Container(
+                          margin: const EdgeInsets.only(top: 8, bottom: 8),
+                          width: 36,
+                          height: 3,
+                          decoration: BoxDecoration(
+                            color: AppColors.purple,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                        Text(
+                          'Sign in to manage your gym'.tr(context),
+                          style:
+                              TextStyle(fontSize: 13, color: palette.textMuted),
+                        ),
+
+                        const SizedBox(height: 28),
+
+                        // ── Fields ─────────────────────────────
+                        LabeledTextField(
+                          label: 'PHONE NUMBER'.tr(context),
+                          controller: _usernameCtrl,
+                          icon: Icons.phone_iphone_rounded,
+                          hint: '01712345678',
+                          keyboardType: TextInputType.phone,
+                          textInputAction: TextInputAction.next,
+                        ),
+                        const SizedBox(height: 16),
+                        LabeledTextField(
+                          label: 'PASSWORD'.tr(context),
+                          controller: _passwordCtrl,
+                          icon: Icons.lock_outline_rounded,
+                          hint: '••••••••',
+                          obscureText: _obscurePass,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: loading ? null : (_) => _submit(),
+                          suffix: IconButton(
+                            icon: Icon(
+                              _obscurePass
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                              color: palette.textMuted,
+                              size: 17,
+                            ),
+                            onPressed: () =>
+                                setState(() => _obscurePass = !_obscurePass),
+                          ),
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () =>
+                                context.push(AppRoutes.forgotPassword),
+                            child: Text(
+                              'Forgot password?'.tr(context),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.purple,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 32),
+
+                        // ── Submit button ──────────────────────
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: loading ? null : _submit,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.purple,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              elevation: 0,
+                            ),
+                            child: loading
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      'Sign in'.tr(context),
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 28),
+
+                        LabeledDivider(
+                            text: "don't have an account?".tr(context)),
+
+                        const SizedBox(height: 16),
+
+                        Center(
+                          child: TextButton(
+                            onPressed: () => context.go(AppRoutes.signup),
+                            child: Text(
+                              'Create account'.tr(context),
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.purple,
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),

@@ -9,7 +9,8 @@ class MemberSubscriptionModel with _$MemberSubscriptionModel {
   const factory MemberSubscriptionModel({
     required int userId,
     required String username,
-    required String email,
+    /// Empty when the member gave no email (it is optional).
+    @Default('') String email,
     String? phone,
     required String status,
     String? endDate,

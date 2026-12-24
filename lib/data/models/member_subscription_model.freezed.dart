@@ -23,6 +23,8 @@ MemberSubscriptionModel _$MemberSubscriptionModelFromJson(
 mixin _$MemberSubscriptionModel {
   int get userId => throw _privateConstructorUsedError;
   String get username => throw _privateConstructorUsedError;
+
+  /// Empty when the member gave no email (it is optional).
   String get email => throw _privateConstructorUsedError;
   String? get phone => throw _privateConstructorUsedError;
   String get status => throw _privateConstructorUsedError;
@@ -219,7 +221,7 @@ class _$MemberSubscriptionModelImpl implements _MemberSubscriptionModel {
   const _$MemberSubscriptionModelImpl(
       {required this.userId,
       required this.username,
-      required this.email,
+      this.email = '',
       this.phone,
       required this.status,
       this.endDate,
@@ -234,7 +236,10 @@ class _$MemberSubscriptionModelImpl implements _MemberSubscriptionModel {
   final int userId;
   @override
   final String username;
+
+  /// Empty when the member gave no email (it is optional).
   @override
+  @JsonKey()
   final String email;
   @override
   final String? phone;
@@ -301,7 +306,7 @@ abstract class _MemberSubscriptionModel implements MemberSubscriptionModel {
   const factory _MemberSubscriptionModel(
       {required final int userId,
       required final String username,
-      required final String email,
+      final String email,
       final String? phone,
       required final String status,
       final String? endDate,
@@ -316,6 +321,8 @@ abstract class _MemberSubscriptionModel implements MemberSubscriptionModel {
   int get userId;
   @override
   String get username;
+
+  /// Empty when the member gave no email (it is optional).
   @override
   String get email;
   @override

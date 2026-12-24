@@ -27,6 +27,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       await _signupUseCase(
         username: event.username,
         email:    event.email,
+        phone:    event.phone,
+        dateOfBirth: event.dateOfBirth,
         password: event.password,
         role:     event.role,
         gymsId:   event.gymsId,

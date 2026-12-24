@@ -136,6 +136,19 @@ void main() {
     expect(entity.lastAmount, 500);
   });
 
+  test('MemberSubscriptionModel takes a member with no email', () {
+    final entity = MemberSubscriptionModel.fromJson({
+      'userId': 14,
+      'username': 'Karim',
+      'email': null,
+      'phone': '01712345678',
+      'status': 'ACTIVE',
+    }).toEntity();
+
+    expect(entity.email, '');
+    expect(entity.phone, '01712345678');
+  });
+
   test('SubscriptionSummaryModel maps counts and the collected amount', () {
     final entity = SubscriptionSummaryModel.fromJson({
       'totalMembers': 3,

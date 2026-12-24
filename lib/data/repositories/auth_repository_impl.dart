@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import '../../core/format/formatters.dart';
 import '../../core/storage/token_storage.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
+import '../models/forgot_password_request_model.dart';
 import '../models/signin_request_model.dart';
 import '../models/signup_request_model.dart';
 import '../services/push_notification_service.dart';
@@ -18,7 +20,9 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> signup({
     required String username,
-    required String email,
+    String? email,
+    required String phone,
+    required DateTime dateOfBirth,
     required String password,
     required List<String> role,
     int? gymsId,
@@ -26,11 +30,25 @@ class AuthRepositoryImpl implements AuthRepository {
     await _datasource.signup(SignupRequestModel(
       username: username,
       email: email,
+      phone: phone,
+      dateOfBirth: isoDate(dateOfBirth),
       password: password,
       role: role,
       gymsId: gymsId,
     ));
   }
+
+  @override
+  Future<String> resetPasswordWithDateOfBirth({
+    required String phone,
+    required DateTime dateOfBirth,
+    required String newPassword,
+  }) =>
+      _datasource.forgotPassword(ForgotPasswordRequestModel(
+        phone: phone,
+        dateOfBirth: isoDate(dateOfBirth),
+        newPassword: newPassword,
+      ));
 
   @override
   Future<UserEntity> signin({
@@ -60,7 +78,8 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> signout() async {
     await _push.onSignOut();
-    await _datasource.signout();
+    await _datasource.signout(
+        refreshToken: await _tokenStorage.getRefreshToken());
     await _tokenStorage.clearAll();
   }
 

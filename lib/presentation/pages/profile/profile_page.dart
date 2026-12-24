@@ -285,7 +285,7 @@ class _InfoCard extends StatelessWidget {
     final tintAlpha = context.isDarkTheme ? 0.2 : 0.12;
 
     final items = [
-      (Icons.person_outline_rounded, AppColors.purple, 'Username'.tr(context), profile.username),
+      (Icons.person_outline_rounded, AppColors.purple, 'Name'.tr(context), profile.username),
       (Icons.mail_outline_rounded, AppColors.success, 'Email'.tr(context),
           profile.email.isEmpty ? 'Not provided'.tr(context) : profile.email),
       (Icons.phone_outlined, AppColors.warning, 'Phone'.tr(context),
@@ -496,12 +496,14 @@ class _AccountActions extends StatelessWidget {
         FormFieldSpec('Phone'.tr(context),
             initial: profile.phone ?? '', keyboard: TextInputType.phone),
       ],
-      optional: {1},
+      optional: {0, 1},
     );
     if (v == null || !context.mounted) return;
-    final error = await context
-        .read<AccountCubit>()
-        .updateProfile(email: v[0], phone: v[1].isEmpty ? null : v[1]);
+    final email = v[0].trim();
+    final phone = v[1].trim();
+    final error = await context.read<AccountCubit>().updateProfile(
+        email: email.isEmpty ? null : email,
+        phone: phone.isEmpty ? null : phone);
     if (!context.mounted) return;
     showMessage(context, error ?? 'Profile updated.'.tr(context), error: error != null);
     if (error == null) context.read<ProfileBloc>().add(LoadProfile());
@@ -514,7 +516,7 @@ class _AccountActions extends StatelessWidget {
       confirmLabel: 'Change'.tr(context),
       fields: [
         FormFieldSpec('Current password'.tr(context), obscure: true),
-        FormFieldSpec('New password (min 6)'.tr(context), obscure: true),
+        FormFieldSpec('New password (min 4)'.tr(context), obscure: true),
       ],
     );
     if (v == null || !context.mounted) return;

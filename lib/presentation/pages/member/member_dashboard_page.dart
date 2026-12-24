@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/di/injection.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/storage/notification_prompt_storage.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
@@ -14,32 +15,44 @@ import '../../blocs/subscription/my_subscription_cubit.dart';
 import '../../blocs/workout/weekly_workout_cubit.dart';
 import '../../../domain/entities/day_workout_entity.dart';
 import '../../../domain/entities/workout_exercise_entity.dart';
-import '../../widgets/age/age_calculator_card.dart';
 import '../../widgets/app_bottom_nav.dart';
-import '../../widgets/bmi/bmi_card.dart';
 import '../../widgets/bmi/body_stats.dart';
 import '../../widgets/dashboard/dashboard_cards.dart';
 import '../../widgets/dashboard/dashboard_header.dart';
 import '../../widgets/dashboard/dashboard_scaffold.dart';
+import '../../widgets/dashboard/dashboard_sections.dart';
 import '../../widgets/form_dialog.dart';
-import '../../widgets/notifications/notification_permission_banner.dart';
 import '../../widgets/subscription/member_subscription_card.dart';
 import '../../widgets/workout/muscle_group_style.dart';
-import '../../widgets/section_title.dart';
 import '../../../core/l10n/app_strings.dart';
 
 const _navItems = [
   AppNavItem(Icons.grid_view_rounded, 'Home'),
-  AppNavItem(Icons.fitness_center_rounded, 'Workout'),
-  AppNavItem(Icons.calendar_month_outlined, 'Schedule'),
-  AppNavItem(Icons.person_outline_rounded, 'Profile'),
+  AppNavItem(Icons.fitness_center_rounded, 'Workout',
+      route: AppRoutes.myWorkoutPlan),
+  AppNavItem(Icons.restaurant_menu_rounded, 'Diet',
+      route: AppRoutes.myDietPlan),
+  AppNavItem(Icons.person_outline_rounded, 'Profile',
+      route: AppRoutes.profile, activeIcon: Icons.person_rounded),
 ];
-const _trainerName = 'Johir Hasan';
+
+const _quickActions = [
+  QuickActionItem(
+      Icons.fitness_center_rounded, 'My Workout Plan', AppColors.purple,
+      subtitle: 'Your week, day by day', route: AppRoutes.myWorkoutPlan),
+  QuickActionItem(Icons.restaurant_menu_rounded, 'My diet plan', AppColors.success,
+      subtitle: 'Meals from your trainer', route: AppRoutes.myDietPlan),
+  QuickActionItem(
+      Icons.sports_gymnastics_rounded, 'Exercise library', AppColors.warning,
+      subtitle: 'How to do each exercise', route: AppRoutes.exercises),
+  QuickActionItem(Icons.tune_rounded, 'Profile & settings', AppColors.info,
+      subtitle: 'Password, theme, language', route: AppRoutes.profile),
+];
 
 // ── Page ──────────────────────────────────────────────────────
 
-/// Member (ROLE_USER) dashboard: membership, body stats, progress
-/// (T_STRENGTH_LOG), today's workout and the assigned trainer (T_TRAINER_USERS).
+/// Member (ROLE_USER) dashboard: membership, today's workout and meals,
+/// the trainer who planned them, and the member's own body stats.
 class MemberDashboardPage extends StatefulWidget {
   const MemberDashboardPage({super.key});
 
@@ -77,6 +90,13 @@ class _MemberDashboardPageState extends State<MemberDashboardPage> {
 
   @override
   Widget build(BuildContext context) {
+    // The trainer who wrote the member's diet chart; no card without one.
+    final trainer = context.select<TodayDietCubit, String?>(
+      (cubit) => switch (cubit.state) {
+        TodayDietLoaded(:final day) => day.trainerName?.trim(),
+        _ => null,
+      },
+    );
     return DashboardScaffold(
       navItems: _navItems,
       // Pull down to pick up a renewal the admin just recorded.
@@ -88,38 +108,46 @@ class _MemberDashboardPageState extends State<MemberDashboardPage> {
         context.read<WeeklyWorkoutCubit>().load(),
         context.read<TodayDietCubit>().load(),
       ]),
-      children: [
-        DashboardHeader(
-            roleLabel: 'Gym Member'.tr(context),
-            fallbackName: 'Member'.tr(context)),
-        SizedBox(height: 20),
-        NotificationPermissionBanner(),
-        MemberSubscriptionCard(),
-        SizedBox(height: 20),
-        SectionTitle("Today's Workout".tr(context)),
-        SizedBox(height: 10),
-        _WorkoutCard(),
-        SizedBox(height: 20),
-        SectionTitle(AppStrings.t(context, 'Diet Plan', 'ডায়েট প্ল্যান')),
-        SizedBox(height: 10),
-        TodayDietCard(),
-        SizedBox(height: 20),
-        AgeCalculatorCard(),
-        SizedBox(height: 20),
-        BmiCard(),
-        SizedBox(height: 20),
-        SectionTitle('My Trainer'.tr(context)),
-        SizedBox(height: 10),
-        _MyTrainerCard(),
-        SizedBox(height: 20),
-        SectionTitle('Body Stats'.tr(context)),
-        SizedBox(height: 10),
-        BodyStatsRow(),
-        SizedBox(height: 20),
-        SectionTitle('Weight Progress'.tr(context)),
-        SizedBox(height: 10),
-        WeightProgressCard(),
-        SizedBox(height: 10),
+      header: const DashboardHeader(
+          roleLabel: 'Gym Member', fallbackName: 'Member'),
+      blocks: [
+        const DashboardBlock(MemberSubscriptionCard()),
+        DashboardBlock(DashboardSection(
+          title: "Today's Workout".tr(context),
+          seeAllRoute: AppRoutes.myWorkoutPlan,
+          child: const _WorkoutCard(),
+        )),
+        DashboardBlock(DashboardSection(
+          title: AppStrings.t(context, 'Diet Plan', 'ডায়েট প্ল্যান'),
+          child: const TodayDietCard(),
+        )),
+        DashboardBlock(
+          DashboardSection(
+            title: 'Quick Actions'.tr(context),
+            child: const QuickActionGrid(items: _quickActions, maxColumns: 2),
+          ),
+          side: true,
+        ),
+        if (trainer != null && trainer.isNotEmpty)
+          DashboardBlock(
+            DashboardSection(
+              title: 'My Trainer'.tr(context),
+              child: _MyTrainerCard(name: trainer),
+            ),
+            side: true,
+          ),
+        const DashboardBlock(MyHealthSection(), side: true),
+        DashboardBlock(
+          DashboardSection(
+            title: 'Body Stats'.tr(context),
+            child: const BodyStatsRow(),
+          ),
+          side: true,
+        ),
+        DashboardBlock(DashboardSection(
+          title: 'Weight Progress'.tr(context),
+          child: const WeightProgressCard(),
+        )),
       ],
     );
   }
@@ -127,8 +155,10 @@ class _MemberDashboardPageState extends State<MemberDashboardPage> {
 
 // ── My Trainer ─────────────────────────────────────────────────
 
+/// The trainer named on the member's diet chart.
 class _MyTrainerCard extends StatelessWidget {
-  const _MyTrainerCard();
+  final String name;
+  const _MyTrainerCard({required this.name});
 
   @override
   Widget build(BuildContext context) {
@@ -136,14 +166,15 @@ class _MyTrainerCard extends StatelessWidget {
     return SurfaceCard(
       child: Row(
         children: [
-          const InitialsAvatar(initials: 'JH', color: AppColors.info),
+          InitialsAvatar(
+              initials: InitialsAvatar.of(name), color: AppColors.info),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _trainerName,
+                  name,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -152,16 +183,11 @@ class _MyTrainerCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Strength coach · assigned since Oct 1'.tr(context),
+                  'Set your diet plan'.tr(context),
                   style: TextStyle(fontSize: 11, color: palette.textMuted),
                 ),
               ],
             ),
-          ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: StatusChip(
-                label: 'Beginner plan'.tr(context), tone: ChipTone.info),
           ),
         ],
       ),

@@ -15,7 +15,8 @@ void main() {
 
   setUp(() {
     repo = FakeAuthRepository();
-    bloc = AuthBloc(SignupUseCase(repo), SigninUseCase(repo), SignoutUseCase(repo, FakeReminderScheduler()));
+    bloc = AuthBloc(SignupUseCase(repo), SigninUseCase(repo),
+        SignoutUseCase(repo, FakeReminderScheduler()));
   });
 
   tearDown(() => bloc.close());
@@ -27,46 +28,56 @@ void main() {
   test('SigninSubmitted → loading, then SigninSuccess with the user', () async {
     bloc.add(SigninSubmitted(username: 'alim', password: 'secret'));
 
-    await expectLater(bloc.stream, emitsInOrder([
-      isA<AuthLoading>(),
-      isA<SigninSuccess>().having((s) => s.user, 'user', same(testUser)),
-    ]));
+    await expectLater(
+        bloc.stream,
+        emitsInOrder([
+          isA<AuthLoading>(),
+          isA<SigninSuccess>().having((s) => s.user, 'user', same(testUser)),
+        ]));
   });
 
   test('SigninSubmitted failure → AuthFailure with the API message', () async {
     repo.error = const ApiException('Invalid username or password.');
     bloc.add(SigninSubmitted(username: 'alim', password: 'wrong'));
 
-    await expectLater(bloc.stream, emitsInOrder([
-      isA<AuthLoading>(),
-      isA<AuthFailure>().having(
-          (s) => s.message, 'message', 'Invalid username or password.'),
-    ]));
+    await expectLater(
+        bloc.stream,
+        emitsInOrder([
+          isA<AuthLoading>(),
+          isA<AuthFailure>().having(
+              (s) => s.message, 'message', 'Invalid username or password.'),
+        ]));
   });
 
   test('unexpected errors never leak their raw text', () async {
     repo.error = StateError('internal detail');
     bloc.add(SigninSubmitted(username: 'alim', password: 'secret'));
 
-    await expectLater(bloc.stream, emitsInOrder([
-      isA<AuthLoading>(),
-      isA<AuthFailure>().having((s) => s.message, 'message',
-          'Something went wrong. Please try again.'),
-    ]));
+    await expectLater(
+        bloc.stream,
+        emitsInOrder([
+          isA<AuthLoading>(),
+          isA<AuthFailure>().having((s) => s.message, 'message',
+              'Something went wrong. Please try again.'),
+        ]));
   });
 
   test('SignupSubmitted → loading, then SignupSuccess', () async {
     bloc.add(SignupSubmitted(
       username: 'alim',
       email: 'alim@gmail.com',
+      phone: '01712345678',
+      dateOfBirth: DateTime(1998, 4, 14),
       password: 'secret',
       role: ['member'],
     ));
 
-    await expectLater(bloc.stream, emitsInOrder([
-      isA<AuthLoading>(),
-      isA<SignupSuccess>(),
-    ]));
+    await expectLater(
+        bloc.stream,
+        emitsInOrder([
+          isA<AuthLoading>(),
+          isA<SignupSuccess>(),
+        ]));
   });
 
   test('SignoutRequested clears the session → SignoutSuccess', () async {

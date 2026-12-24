@@ -30,6 +30,7 @@ dependencies:
   web: ^1.1.1
   youtube_player_iframe: ^5.2.2
   model_viewer_plus: ^1.9.3
+  flutter_secure_storage: ^10.3.4
 
 dev_dependencies:
   flutter_test:
@@ -44,6 +45,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icon/icon.png
+    - assets/images/app/
+    - assets/images/gym/
 
 flutter_launcher_icons:
   android: true

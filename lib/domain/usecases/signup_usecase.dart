@@ -6,7 +6,9 @@ class SignupUseCase {
 
   Future<void> call({
     required String username,
-    required String email,
+    String? email,
+    required String phone,
+    required DateTime dateOfBirth,
     required String password,
     required List<String> role,
     int? gymsId,
@@ -14,6 +16,8 @@ class SignupUseCase {
       _repo.signup(
         username: username,
         email: email,
+        phone: phone,
+        dateOfBirth: dateOfBirth,
         password: password,
         role: role,
         gymsId: gymsId,

@@ -24,6 +24,7 @@ class ApiEndpoints {
 
   static String get signup => '$baseUrl/api/auth/signup';
   static String get signin => '$baseUrl/api/auth/signin';
+  static String get forgotPassword => '$baseUrl/api/auth/forgot-password';
   static String get signout => '$baseUrl/api/auth/signout';
   static String get refreshToken => '$baseUrl/api/auth/refresh-token';
   static String get profile => '$baseUrl/api/profile';

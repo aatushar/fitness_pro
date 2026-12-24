@@ -11,7 +11,7 @@ _$MemberSubscriptionModelImpl _$$MemberSubscriptionModelImplFromJson(
     _$MemberSubscriptionModelImpl(
       userId: (json['userId'] as num).toInt(),
       username: json['username'] as String,
-      email: json['email'] as String,
+      email: json['email'] as String? ?? '',
       phone: json['phone'] as String?,
       status: json['status'] as String,
       endDate: json['endDate'] as String?,

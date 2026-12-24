@@ -55,12 +55,14 @@ class FakeAuthRepository implements AuthRepository {
   Object? error;
   String? savedUsername = 'alim';
   final calls = <String>[];
-  Map<String, Object> lastArgs = {};
+  Map<String, Object?> lastArgs = {};
 
   @override
   Future<void> signup({
     required String username,
-    required String email,
+    String? email,
+    required String phone,
+    required DateTime dateOfBirth,
     required String password,
     required List<String> role,
     int? gymsId,
@@ -69,10 +71,28 @@ class FakeAuthRepository implements AuthRepository {
     lastArgs = {
       'username': username,
       'email': email,
+      'phone': phone,
+      'dateOfBirth': dateOfBirth,
       'password': password,
       'role': role,
     };
     if (error != null) throw error!;
+  }
+
+  @override
+  Future<String> resetPasswordWithDateOfBirth({
+    required String phone,
+    required DateTime dateOfBirth,
+    required String newPassword,
+  }) async {
+    calls.add('resetPassword');
+    lastArgs = {
+      'phone': phone,
+      'dateOfBirth': dateOfBirth,
+      'newPassword': newPassword,
+    };
+    if (error != null) throw error!;
+    return 'Password changed.';
   }
 
   @override
@@ -320,6 +340,12 @@ class FakeAdminRepository implements AdminRepository {
         email: 'sadia@x.com',
         status: 'INACTIVE',
         roles: ['ROLE_TRAINER']),
+    ManagedUserEntity(
+        userId: 3,
+        username: 'nusrat',
+        email: 'nusrat@x.com',
+        status: 'PENDING',
+        roles: ['ROLE_USER']),
   ];
   List<GymEntity> gyms = const [
     GymEntity(gymsId: 1, gymName: 'Fitness Plus Dhaka', city: 'Dhaka'),
@@ -411,7 +437,7 @@ class FakeAccountRepository implements AccountRepository {
   }
 
   @override
-  Future<void> updateProfile({required String email, String? phone}) =>
+  Future<void> updateProfile({String? email, String? phone}) =>
       _ok('updateProfile:$email', null);
 
   @override
@@ -733,7 +759,8 @@ class FakeExerciseRepository implements ExerciseRepository {
 class FakeDietRepository implements DietRepository {
   Object? error;
   DietPlanEntity? plan;
-  DietDayEntity day = DietDayEntity(date: DateTime(2026, 12, 23), hasPlan: false);
+  DietDayEntity day =
+      DietDayEntity(date: DateTime(2026, 12, 23), hasPlan: false);
   final calls = <String>[];
 
   @override

@@ -9,6 +9,14 @@ void main() {
     });
   });
 
+  group('formatWeekdayDate', () {
+    test('puts the weekday in front of the date', () {
+      expect(formatWeekdayDate(DateTime(2026, 12, 24)), 'Thursday, 24 Dec 2026');
+      expect(formatWeekdayDate(DateTime(2026, 12, 27)), 'Sunday, 27 Dec 2026');
+      expect(formatWeekdayDate(DateTime(2026, 12, 21)), 'Monday, 21 Dec 2026');
+    });
+  });
+
   group('formatDateTime', () {
     final now = DateTime(2026, 11, 11);
 

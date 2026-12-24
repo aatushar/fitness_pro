@@ -2,10 +2,11 @@ import 'package:dio/dio.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/network/api_exception.dart';
 import '../models/address_model.dart';
+import '../models/password_changed_model.dart';
 
 abstract class AccountRemoteDatasource {
   Future<void> updateProfile(Map<String, dynamic> body);
-  Future<void> changePassword(Map<String, dynamic> body);
+  Future<PasswordChangedModel> changePassword(Map<String, dynamic> body);
   Future<List<AddressModel>> getAddresses();
   Future<void> createAddress(Map<String, dynamic> body);
   Future<void> updateAddress(int addressId, Map<String, dynamic> body);
@@ -30,8 +31,14 @@ class AccountRemoteDatasourceImpl implements AccountRemoteDatasource {
       });
 
   @override
-  Future<void> changePassword(Map<String, dynamic> body) => _run(() async {
-        await _dio.post<dynamic>(ApiEndpoints.changePassword, data: body);
+  Future<PasswordChangedModel> changePassword(Map<String, dynamic> body) =>
+      _run(() async {
+        final r =
+            await _dio.post<dynamic>(ApiEndpoints.changePassword, data: body);
+        final data = r.data;
+        return data is Map<String, dynamic>
+            ? PasswordChangedModel.fromJson(data)
+            : const PasswordChangedModel();
       });
 
   @override
@@ -50,7 +57,8 @@ class AccountRemoteDatasourceImpl implements AccountRemoteDatasource {
   @override
   Future<void> updateAddress(int addressId, Map<String, dynamic> body) =>
       _run(() async {
-        await _dio.put<dynamic>('${ApiEndpoints.addresses}/$addressId', data: body);
+        await _dio.put<dynamic>('${ApiEndpoints.addresses}/$addressId',
+            data: body);
       });
 
   @override

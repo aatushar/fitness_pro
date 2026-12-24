@@ -4,7 +4,7 @@ class ManagedUserEntity {
   final String username;
   final String email;
   final String? phone;
-  final String status; // ACTIVE | INACTIVE | SUSPENDED
+  final String status; // ACTIVE | INACTIVE | SUSPENDED | PENDING
   final int? gymsId;
   final String? gymName;
   final List<String> roles;
@@ -21,6 +21,13 @@ class ManagedUserEntity {
   });
 
   bool get isActive => status == 'ACTIVE';
+
+  /// How to reach them, for a list line: the email, or the phone when they
+  /// gave no email (it is optional).
+  String get contact => email.isNotEmpty ? email : (phone ?? '');
+
+  /// Signed up and waiting for a manager to approve them.
+  bool get isPending => status == 'PENDING';
 
   /// Highest role first: manager > trainer > member.
   String get roleLabel {

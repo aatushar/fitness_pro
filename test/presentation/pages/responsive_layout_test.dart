@@ -25,13 +25,13 @@ import 'package:fitness_pro/presentation/blocs/admin/admin_users_cubit.dart';
 import 'package:fitness_pro/presentation/blocs/admin/gym_options_cubit.dart';
 import 'package:fitness_pro/presentation/pages/admin/admin_gyms_page.dart';
 import 'package:fitness_pro/presentation/pages/admin/managed_users_page.dart';
-import 'package:fitness_pro/core/theme/app_colors.dart';
-import 'package:fitness_pro/core/theme/app_palette.dart';
+import 'package:fitness_pro/core/theme/AppTheme.dart';
 import 'package:fitness_pro/domain/entities/app_notification_entity.dart';
 import 'package:fitness_pro/domain/entities/member_subscription_entity.dart';
 import 'package:fitness_pro/domain/entities/subscription_entity.dart';
 import 'package:fitness_pro/domain/usecases/activate_subscription_usecase.dart';
 import 'package:fitness_pro/domain/usecases/get_member_subscriptions_usecase.dart';
+import 'package:fitness_pro/domain/usecases/get_renewals_due_usecase.dart';
 import 'package:fitness_pro/domain/usecases/get_my_subscription_usecase.dart';
 import 'package:fitness_pro/domain/usecases/get_notifications_usecase.dart';
 import 'package:fitness_pro/domain/usecases/get_profile_usecase.dart';
@@ -85,6 +85,8 @@ import 'package:fitness_pro/presentation/pages/profile/profile_page.dart';
 import 'package:fitness_pro/presentation/pages/welcome/welcome_page.dart';
 import 'package:fitness_pro/presentation/pages/workout/my_workout_plan_page.dart';
 import 'package:fitness_pro/presentation/pages/workout/workout_plan_editor_page.dart';
+import 'package:fitness_pro/presentation/pages/landing/landing_page.dart';
+import 'package:fitness_pro/presentation/widgets/landing/gym_media.dart';
 import 'package:fitness_pro/presentation/splash/splash_page.dart';
 import 'package:fitness_pro/core/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
@@ -109,21 +111,9 @@ const _sizes = {
 
 const _textScales = [1.0, 2.0];
 
-// AppTheme uses google_fonts, which fetches over the network; tests can't,
-// so mirror its colors here with the default test font.
-ThemeData _theme(Brightness b) {
-  final dark = b == Brightness.dark;
-  return ThemeData(
-    brightness: b,
-    scaffoldBackgroundColor: dark ? AppColors.darkBg : AppColors.lightBg,
-    colorScheme: dark
-        ? const ColorScheme.dark(
-            primary: AppColors.purple, surface: AppColors.darkSurface)
-        : const ColorScheme.light(
-            primary: AppColors.purple, surface: AppColors.lightSurface),
-    extensions: [dark ? AppPalette.dark : AppPalette.light],
-  );
-}
+// The app's real theme, minus its Google font (tests can't download it), so
+// every component style is checked at every size too.
+ThemeData _theme(Brightness b) => AppTheme.build(b);
 
 /// Every dashboard shows the user's name and the notification bell.
 Widget _dashboard(
@@ -292,6 +282,15 @@ BlocProvider<TodayDietCubit> _todayDiet() => BlocProvider(
     );
 final _pages = <String, Widget Function()>{
   'Splash': () => const SplashPage(),
+  'Website': () => const LandingPage(media: GymMedia.empty),
+  'Website · with photos': () => LandingPage(
+        media: GymMedia(
+          logo: 'assets/images/gym/logo.png',
+          photos: [
+            for (var i = 1; i <= 8; i++) 'assets/images/gym/0$i.jpg',
+          ],
+        ),
+      ),
   'Welcome': () => _dashboard(const WelcomePage(next: '/signin')),
   'Signin': () => const SigninPage(),
   'Signup': () => BlocProvider(
@@ -300,7 +299,32 @@ final _pages = <String, Widget Function()>{
       ),
   'Dashboard': () => _dashboard(const DashboardPage(), extra: [
         BlocProvider<AdminDashboardCubit>(
-          create: (_) => AdminDashboardCubit(FakeAdminRepository())..load(),
+          create: (_) => AdminDashboardCubit(FakeAdminRepository(),
+              GetRenewalsDueUseCase(_gymMembers()))
+            ..load(),
+        ),
+      ]),
+  'Dashboard · nothing due': () => _dashboard(const DashboardPage(), extra: [
+        BlocProvider<AdminDashboardCubit>(
+          create: (_) => AdminDashboardCubit(
+              FakeAdminRepository()..users = const [],
+              GetRenewalsDueUseCase(FakeSubscriptionRepository()))
+            ..load(),
+        ),
+      ]),
+  'Dashboard · loading': () => _dashboard(const DashboardPage(), extra: [
+        BlocProvider<AdminDashboardCubit>(
+          // Never loads: the skeleton stays up.
+          create: (_) => AdminDashboardCubit(FakeAdminRepository(),
+              GetRenewalsDueUseCase(FakeSubscriptionRepository())),
+        ),
+      ]),
+  'Dashboard · error': () => _dashboard(const DashboardPage(), extra: [
+        BlocProvider<AdminDashboardCubit>(
+          create: (_) => AdminDashboardCubit(
+              FakeAdminRepository()..error = StateError('offline'),
+              GetRenewalsDueUseCase(FakeSubscriptionRepository()))
+            ..load(),
         ),
       ]),
   'Owner dashboard': () => _dashboard(const OwnerDashboardPage()),

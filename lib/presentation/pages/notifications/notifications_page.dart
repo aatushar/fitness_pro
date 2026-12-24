@@ -191,6 +191,9 @@ class _NotificationTile extends StatelessWidget {
           (Icons.fitness_center_rounded, AppColors.purple),
         'DIET_PLAN_UPDATED' =>
           (Icons.restaurant_menu_rounded, AppColors.success),
+        'MEMBER_PENDING_APPROVAL' =>
+          (Icons.person_add_alt_1_rounded, AppColors.warning),
+        'PASSWORD_RESET' => (Icons.lock_reset_rounded, AppColors.warning),
         _ => (Icons.notifications_none_rounded, AppColors.purple),
       };
 

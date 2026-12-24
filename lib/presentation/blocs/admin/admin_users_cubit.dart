@@ -12,6 +12,9 @@ class AdminUsersState {
   /// 'Manager' | 'Trainer' | 'Member'; null lists everyone.
   final String? roleFilter;
   final String search;
+
+  /// Only the sign-ups waiting for approval.
+  final bool pendingOnly;
   final String? message;
 
   const AdminUsersState({
@@ -19,12 +22,17 @@ class AdminUsersState {
     this.users = const [],
     this.roleFilter,
     this.search = '',
+    this.pendingOnly = false,
     this.message,
   });
+
+  /// How many sign-ups are waiting for a manager to approve them.
+  int get pendingCount => users.where((u) => u.isPending).length;
 
   List<ManagedUserEntity> get visibleUsers {
     final needle = search.trim().toLowerCase();
     return users.where((u) {
+      if (pendingOnly && !u.isPending) return false;
       if (roleFilter != null && u.roleLabel != roleFilter) return false;
       if (needle.isEmpty) return true;
       return u.username.toLowerCase().contains(needle) ||
@@ -39,6 +47,7 @@ class AdminUsersState {
     String? roleFilter,
     bool clearRole = false,
     String? search,
+    bool? pendingOnly,
     String? message,
   }) =>
       AdminUsersState(
@@ -46,6 +55,7 @@ class AdminUsersState {
         users: users ?? this.users,
         roleFilter: clearRole ? null : (roleFilter ?? this.roleFilter),
         search: search ?? this.search,
+        pendingOnly: pendingOnly ?? this.pendingOnly,
         message: message,
       );
 }
@@ -61,8 +71,9 @@ class AdminUsersCubit extends Cubit<AdminUsersState> {
   Future<void> load() async {
     if (state.users.isEmpty) emit(state.copyWith(status: LoadStatus.loading));
     try {
-      final users =
-          trainerMode ? await _repo.getTrainerMembers() : await _repo.getUsers();
+      final users = trainerMode
+          ? await _repo.getTrainerMembers()
+          : await _repo.getUsers();
       emit(state.copyWith(status: LoadStatus.loaded, users: users));
     } catch (e) {
       emit(state.copyWith(
@@ -70,8 +81,20 @@ class AdminUsersCubit extends Cubit<AdminUsersState> {
     }
   }
 
-  void setRoleFilter(String? role) => emit(
-      role == null ? state.copyWith(clearRole: true) : state.copyWith(roleFilter: role));
+  /// Picking a role (or "All") also leaves the pending-only view.
+  void setRoleFilter(String? role) => emit(role == null
+      ? state.copyWith(clearRole: true, pendingOnly: false)
+      : state.copyWith(roleFilter: role, pendingOnly: false));
+
+  /// Shows only the sign-ups waiting for approval, across every role.
+  void showPending() =>
+      emit(state.copyWith(clearRole: true, pendingOnly: true));
+
+  /// Lets a pending sign-up in: they can sign in from now on.
+  Future<String?> approve(int userId) => setStatus(userId, 'ACTIVE');
+
+  /// Turns a pending sign-up away; they still cannot sign in.
+  Future<String?> reject(int userId) => setStatus(userId, 'INACTIVE');
 
   void setSearch(String search) => emit(state.copyWith(search: search));
 

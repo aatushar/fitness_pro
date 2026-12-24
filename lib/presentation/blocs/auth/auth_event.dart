@@ -2,14 +2,19 @@ abstract class AuthEvent {}
 
 class SignupSubmitted extends AuthEvent {
   final String username;
-  final String email;
+  /// Optional: null when the member gave none.
+  final String? email;
+  final String phone;
+  final DateTime dateOfBirth;
   final String password;
   final List<String> role;
   final int? gymsId;
 
   SignupSubmitted({
     required this.username,
-    required this.email,
+    this.email,
+    required this.phone,
+    required this.dateOfBirth,
     required this.password,
     required this.role,
     this.gymsId,

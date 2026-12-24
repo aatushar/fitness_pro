@@ -8,28 +8,38 @@ class ApiException implements Exception {
 
   /// Translates a [DioException] into a user-facing [ApiException].
   /// [statusMessages] overrides the default text for specific status codes.
+  /// [codeMessages] overrides it for a server error `code` (e.g.
+  /// `ACCOUNT_PENDING`) and wins over [statusMessages].
   factory ApiException.fromDio(
     DioException e, {
     Map<int, String> statusMessages = const {},
+    Map<String, String> codeMessages = const {},
   }) {
     switch (e.type) {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
         return ApiException(
-            'Connection timed out. Please check your internet connection.'.trNow);
+            'Connection timed out. Please check your internet connection.'
+                .trNow);
       case DioExceptionType.connectionError:
         final message = e.message?.toLowerCase() ?? '';
         if (message.contains('cors') ||
             message.contains('origin') ||
             message.contains('blocked')) {
           return ApiException(
-              'CORS error: Server is not allowing requests from this origin. Please contact the developer.'.trNow);
+              'CORS error: Server is not allowing requests from this origin. Please contact the developer.'
+                  .trNow);
         }
         return ApiException(
-            'Cannot connect to server. Please check if the server is running.'.trNow);
+            'Cannot connect to server. Please check if the server is running.'
+                .trNow);
       case DioExceptionType.badResponse:
         final statusCode = e.response?.statusCode;
+        final body = e.response?.data;
+        final code = body is Map ? body['code'] : null;
+        final byCode = code is String ? codeMessages[code] : null;
+        if (byCode != null) return ApiException(byCode);
         final override = statusMessages[statusCode];
         if (override != null) return ApiException(override);
         switch (statusCode) {
@@ -48,7 +58,9 @@ class ApiException implements Exception {
           return ApiException(serverMessage);
         }
         // Bean-validation errors arrive as {"field": "problem", ...}.
-        if (data is Map && data.isNotEmpty && data.values.every((v) => v is String)) {
+        if (data is Map &&
+            data.isNotEmpty &&
+            data.values.every((v) => v is String)) {
           return ApiException(data.values.join('\n'));
         }
         return ApiException(AppStrings.tNow(

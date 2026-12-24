@@ -33,12 +33,31 @@ void main() {
       expect(e.message, 'Invalid username or password.');
     });
 
+    test('codeMessages picks the text by the server error code', () {
+      final e = ApiException.fromDio(
+        _badResponse(403, {'code': 'ACCOUNT_PENDING', 'message': 'raw'}),
+        statusMessages: const {403: 'by status'},
+        codeMessages: const {'ACCOUNT_PENDING': 'Waiting for approval'},
+      );
+      expect(e.message, 'Waiting for approval');
+    });
+
+    test('an unknown code falls back to the status rules', () {
+      final e = ApiException.fromDio(
+        _badResponse(403, {'code': 'SOMETHING_ELSE'}),
+        codeMessages: const {'ACCOUNT_PENDING': 'Waiting for approval'},
+      );
+      expect(e.message, 'Access denied.');
+    });
+
     test('uses the server message for other status codes', () {
-      final e = ApiException.fromDio(_badResponse(400, {'message': 'Username taken'}));
+      final e = ApiException.fromDio(
+          _badResponse(400, {'message': 'Username taken'}));
       expect(e.message, 'Username taken');
     });
 
-    test('joins bean-validation errors ({"field": "problem"}) into one message', () {
+    test('joins bean-validation errors ({"field": "problem"}) into one message',
+        () {
       final e = ApiException.fromDio(_badResponse(400, {
         'amount': 'Amount must be greater than zero',
         'months': 'must be greater than or equal to 1',

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -26,10 +27,13 @@ import '../../domain/entities/exercise_entity.dart';
 import '../../domain/entities/workout_exercise_entity.dart';
 import '../../presentation/pages/admin/admin_gyms_page.dart';
 import '../../presentation/pages/admin/managed_users_page.dart';
+import '../../presentation/blocs/forgot_password/forgot_password_cubit.dart';
+import '../../presentation/pages/auth/forgot_password_page.dart';
 import '../../presentation/pages/auth/signin_page.dart';
 import '../../presentation/pages/auth/signup_page.dart';
 import '../../presentation/pages/billing/pay_bill_page.dart';
 import '../../presentation/pages/dashboard/dashboard_page.dart';
+import '../../presentation/pages/landing/landing_page.dart';
 import '../../presentation/pages/exercises/exercise_details_page.dart';
 import '../../presentation/pages/exercises/exercise_form_page.dart';
 import '../../presentation/pages/exercises/exercise_library_page.dart';
@@ -71,12 +75,17 @@ class AppRouter {
     required String location,
     required bool hasToken,
     required List<String> roles,
+    bool isWeb = false,
   }) {
-    // Splash leaves on its own timer (to sign-in) and is redirected from there.
-    if (location == AppRoutes.splash) return null;
+    // In a browser the gym's website is the first page; the apps open on the
+    // splash, which leaves on its own timer (to sign-in).
+    if (location == AppRoutes.splash) return isWeb ? AppRoutes.landing : null;
+    // The website is public, and only exists on the web.
+    if (location == AppRoutes.landing) return isWeb ? null : AppRoutes.splash;
 
-    final onAuthPage =
-        location == AppRoutes.signin || location == AppRoutes.signup;
+    final onAuthPage = location == AppRoutes.signin ||
+        location == AppRoutes.signup ||
+        location == AppRoutes.forgotPassword;
     if (!hasToken) return onAuthPage ? null : AppRoutes.signin;
 
     // Token আছে — role দেখে সঠিক dashboard এ পাঠাও
@@ -107,10 +116,18 @@ class AppRouter {
       location: state.matchedLocation,
       hasToken: await tokenStorage.hasToken(),
       roles: await tokenStorage.getRoles(),
+      isWeb: kIsWeb,
     ),
     routes: [
       GoRoute(path: AppRoutes.splash, builder: (_, __) => const SplashPage()),
+      GoRoute(path: AppRoutes.landing, builder: (_, __) => const LandingPage()),
       GoRoute(path: AppRoutes.signin, builder: (_, __) => const SigninPage()),
+      GoRoute(
+          path: AppRoutes.forgotPassword,
+          builder: (_, __) => BlocProvider(
+                create: (_) => sl<ForgotPasswordCubit>(),
+                child: const ForgotPasswordPage(),
+              )),
       GoRoute(
           path: AppRoutes.signup,
           builder: (_, __) => BlocProvider(
@@ -175,10 +192,19 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.adminUsers,
-        builder: (_, __) => BlocProvider(
-          create: (_) => sl<AdminUsersCubit>()..load(),
-          child: const ManagedUsersPage(manage: true),
-        ),
+        builder: (_, state) {
+          // `?filter=pending` (AppRoutes.pendingSignups) opens on the
+          // sign-ups waiting for approval.
+          final pendingOnly = state.uri.queryParameters['filter'] == 'pending';
+          return BlocProvider(
+            create: (_) {
+              final cubit = sl<AdminUsersCubit>();
+              if (pendingOnly) cubit.showPending();
+              return cubit..load();
+            },
+            child: const ManagedUsersPage(manage: true),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.trainerMembers,

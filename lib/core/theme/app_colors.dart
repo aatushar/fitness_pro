@@ -67,4 +67,14 @@ class AppColors {
   static const danger         = Color(0xFFEF4444);
   static const info           = Color(0xFF3B82F6);
   static const errorSnack     = Color(0xFFC62828);
+
+  // ── Public website (web landing page, always dark, flat surfaces) ─
+  static const siteBlack      = Color(0xFF000000);
+  static const siteSurface    = Color(0xFF181818);
+  static const siteCard       = Color(0xFF1F1F1F);
+  static const siteCardHigh   = Color(0xFF272727);
+  static const siteBorder     = Color(0xFF313131);
+  static const siteMuted      = Color(0xFF9B9B9B);
+  static const siteWhite      = Color(0xFFFFFFFF);
+  static const siteLightCool  = Color(0xFFDCE6FF);
 }

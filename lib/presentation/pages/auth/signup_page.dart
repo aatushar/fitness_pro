@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/auth/account_rules.dart';
+import '../../../core/format/phone_number.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
@@ -11,6 +13,7 @@ import '../../blocs/auth/auth_bloc.dart';
 import '../../blocs/auth/auth_event.dart';
 import '../../blocs/auth/auth_state.dart';
 import '../../widgets/app_logo_mark.dart';
+import '../../widgets/auth/date_of_birth_field.dart';
 import '../../widgets/labeled_divider.dart';
 import '../../widgets/labeled_text_field.dart';
 import '../../../core/l10n/app_strings.dart';
@@ -24,35 +27,63 @@ class SignupPage extends StatefulWidget {
 class _SignupPageState extends State<SignupPage> {
   final _usernameCtrl = TextEditingController();
   final _emailCtrl    = TextEditingController();
+  final _phoneCtrl    = TextEditingController();
   final _passwordCtrl = TextEditingController();
-  String _selectedRole = 'manager';
   int? _gymsId;
+  DateTime? _dateOfBirth;
   bool   _obscurePass  = true;
-
-  static const _roles = ['manager', 'trainer', 'member'];
 
   @override
   void dispose() {
     _usernameCtrl.dispose();
     _emailCtrl.dispose();
+    _phoneCtrl.dispose();
     _passwordCtrl.dispose();
     super.dispose();
   }
 
+  void _say(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
   void _submit() {
-    if (_usernameCtrl.text.trim().isEmpty ||
-        _emailCtrl.text.trim().isEmpty ||
+    // Email is optional; everything else is needed.
+    final name = _usernameCtrl.text.trim();
+    if (name.isEmpty ||
+        _phoneCtrl.text.trim().isEmpty ||
+        _dateOfBirth == null ||
         _passwordCtrl.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please fill all fields'.tr(context))),
-      );
-      return;
+      return _say('Please fill all fields'.tr(context));
     }
+    if (name.length < AccountRules.minNameLength ||
+        name.length > AccountRules.maxNameLength) {
+      return _say('Name must be 2 to 50 characters.'.tr(context));
+    }
+    // The phone is what the member signs in with, so it must be a real one.
+    final phone = normalizeMobile(_phoneCtrl.text);
+    if (phone == null) {
+      return _say('Enter a valid mobile number, e.g. 01712345678.'.tr(context));
+    }
+    final password = _passwordCtrl.text;
+    if (password.length < AccountRules.minPasswordLength) {
+      return _say('Password must be at least 4 characters.'.tr(context));
+    }
+    if (password.length > AccountRules.maxPasswordLength) {
+      return _say('Password can be at most 40 characters.'.tr(context));
+    }
+    final email = _emailCtrl.text.trim();
     context.read<AuthBloc>().add(SignupSubmitted(
-      username: _usernameCtrl.text.trim(),
-      email:    _emailCtrl.text.trim(),
+      username: name,
+      email:    email.isEmpty ? null : email,
+      phone:    phone,
+      // With the phone it lets the member reset a forgotten password.
+      dateOfBirth: _dateOfBirth!,
       password: _passwordCtrl.text,
-      role:     [_selectedRole],
+      // Sign-up always makes a member; a manager promotes trainers and
+      // managers from the admin panel. The server ignores any other role.
+      role:     const ['member'],
       gymsId:   _gymsId,
     ));
   }
@@ -67,8 +98,12 @@ class _SignupPageState extends State<SignupPage> {
           if (state is SignupSuccess) {
             ScaffoldMessenger.of(ctx).showSnackBar(
               SnackBar(
-                content: Text('Account created successfully! Please sign in.'.tr(context)),
+                content: Text(
+                  'Account created! Your gym will approve it, then you can sign in.'
+                      .tr(context),
+                ),
                 backgroundColor: AppColors.purple,
+                duration: const Duration(seconds: 6),
               ),
             );
             ctx.go(AppRoutes.signin);
@@ -139,7 +174,7 @@ class _SignupPageState extends State<SignupPage> {
                                   color: AppColors.purple,
                                 ),
                               ),
-                              TextSpan(text: AppStrings.t(context, 'gym managers', 'জন জিম ম্যানেজারের সাথে যোগ দিন')),
+                              TextSpan(text: AppStrings.t(context, 'gym members', 'জন জিম মেম্বারের সাথে যোগ দিন')),
                             ],
                           ),
                         ),
@@ -150,20 +185,40 @@ class _SignupPageState extends State<SignupPage> {
 
                     // ── Fields ─────────────────────────────
                     LabeledTextField(
-                      label: 'USERNAME'.tr(context),
+                      label: 'NAME'.tr(context),
                       controller: _usernameCtrl,
                       icon: Icons.person_outline_rounded,
-                      hint: 'e.g. alim'.tr(context),
+                      hint: 'e.g. Abdul Alim'.tr(context),
                       textInputAction: TextInputAction.next,
                     ),
                     const SizedBox(height: 14),
                     LabeledTextField(
-                      label: 'EMAIL'.tr(context),
+                      label: 'EMAIL (OPTIONAL)'.tr(context),
                       controller: _emailCtrl,
                       icon: Icons.mail_outline_rounded,
                       hint: 'alim@gmail.com',
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
+                    ),
+                    const SizedBox(height: 14),
+                    LabeledTextField(
+                      label: 'PHONE NUMBER'.tr(context),
+                      controller: _phoneCtrl,
+                      icon: Icons.phone_iphone_rounded,
+                      hint: '01712345678',
+                      keyboardType: TextInputType.phone,
+                      textInputAction: TextInputAction.next,
+                    ),
+                    const SizedBox(height: 14),
+                    DateOfBirthField(
+                      value: _dateOfBirth,
+                      onChanged: (d) => setState(() => _dateOfBirth = d),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Needed to reset your password if you forget it.'
+                          .tr(context),
+                      style: TextStyle(fontSize: 11, color: palette.textMuted),
                     ),
                     const SizedBox(height: 14),
                     LabeledTextField(
@@ -188,30 +243,6 @@ class _SignupPageState extends State<SignupPage> {
                     // Password strength bars
                     const SizedBox(height: 8),
                     _StrengthBars(length: _passwordCtrl.text.length),
-
-                    const SizedBox(height: 20),
-
-                    // ── Role picker ────────────────────────
-                    Text('ROLE'.tr(context),
-                      style: TextStyle(
-                        fontSize: 11, fontWeight: FontWeight.w700,
-                        color: palette.label, letterSpacing: AppStrings.spacing(0.09),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        for (final role in _roles)
-                          Expanded(
-                            child: _RoleChip(
-                              label: role[0].toUpperCase() + role.substring(1),
-                              selected: _selectedRole == role,
-                              isLast: role == _roles.last,
-                              onTap: () => setState(() => _selectedRole = role),
-                            ),
-                          ),
-                      ],
-                    ),
 
                     // ── Gym picker (hidden until gyms exist) ──
                     BlocBuilder<GymOptionsCubit, List<GymEntity>>(
@@ -374,49 +405,3 @@ class _StrengthBars extends StatelessWidget {
   }
 }
 
-class _RoleChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final bool isLast;
-  final VoidCallback onTap;
-
-  const _RoleChip({
-    required this.label,
-    required this.selected,
-    required this.isLast,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        margin: EdgeInsets.only(right: isLast ? 0 : 8),
-        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 4),
-        decoration: BoxDecoration(
-          color: selected
-              ? AppColors.purple
-              : Theme.of(context).colorScheme.surface,
-          border: Border.all(
-            color: selected ? AppColors.purple : palette.border,
-          ),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: selected ? Colors.white : palette.textMuted,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

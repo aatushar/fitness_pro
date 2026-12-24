@@ -41,11 +41,16 @@ class ManagedUsersPage extends StatelessWidget {
                         Row(children: [
                           const AppBackButton(),
                           Expanded(
-                            child: Text(manage ? 'Users'.tr(context) : 'My Members'.tr(context),
+                            child: Text(
+                              manage
+                                  ? 'Users'.tr(context)
+                                  : 'My Members'.tr(context),
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.w700,
-                                color: palette.textPrimary, letterSpacing: AppStrings.spacing(-0.3),
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: palette.textPrimary,
+                                letterSpacing: AppStrings.spacing(-0.3),
                               ),
                             ),
                           ),
@@ -89,16 +94,18 @@ class _Body extends StatelessWidget {
           Icon(Icons.cloud_off_rounded, size: 44, color: palette.textMuted),
           const SizedBox(height: 12),
           Text(state.message ?? 'Could not load users.'.tr(context),
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, color: palette.textMuted)),
-          TextButton(onPressed: cubit.load, child: Text('Try again'.tr(context))),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, color: palette.textMuted)),
+          TextButton(
+              onPressed: cubit.load, child: Text('Try again'.tr(context))),
         ]),
       );
     }
 
     final visible = state.visibleUsers;
     OutlineInputBorder outline(Color c) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: c));
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: c));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,8 +130,19 @@ class _Body extends StatelessWidget {
             for (final r in <String?>[null, ...ManagedUsersPage._roles])
               ChoiceChip(
                 label: Text((r ?? 'All').tr(context)),
-                selected: state.roleFilter == r,
+                selected: !state.pendingOnly && state.roleFilter == r,
                 onSelected: (_) => cubit.setRoleFilter(r),
+              ),
+            if (state.pendingCount > 0 || state.pendingOnly)
+              ChoiceChip(
+                avatar: const Icon(Icons.hourglass_top_rounded,
+                    size: 16, color: AppColors.warning),
+                label: Text(AppStrings.t(
+                    context,
+                    'Waiting approval (${state.pendingCount})',
+                    'অনুমোদনের অপেক্ষায় (${state.pendingCount})')),
+                selected: state.pendingOnly,
+                onSelected: (_) => cubit.showPending(),
               ),
           ]),
         ],
@@ -134,7 +152,7 @@ class _Body extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 40),
             child: Center(
               child: Text('No users found.'.tr(context),
-                style: TextStyle(fontSize: 14, color: palette.textMuted)),
+                  style: TextStyle(fontSize: 14, color: palette.textMuted)),
             ),
           )
         else
@@ -145,7 +163,8 @@ class _Body extends StatelessWidget {
 }
 
 /// Trainer tapped a member: open their workout plan or their diet chart.
-Future<void> _choosePlan(
+/// Also used by the trainer dashboard's member list.
+Future<void> showMemberPlanPicker(
     BuildContext context, int memberId, String memberName) async {
   final route = await showModalBottomSheet<String>(
     context: context,
@@ -171,15 +190,19 @@ Future<void> _choosePlan(
           ListTile(
             leading: const Icon(Icons.fitness_center_rounded,
                 color: AppColors.purple),
-            title: Text(AppStrings.t(sheetContext, 'Workout plan', 'ওয়ার্কআউট প্ল্যান')),
+            title: Text(AppStrings.t(
+                sheetContext, 'Workout plan', 'ওয়ার্কআউট প্ল্যান')),
             onTap: () => Navigator.of(sheetContext)
                 .pop(AppRoutes.trainerWorkoutPlanEditor),
           ),
           ListTile(
             leading: const Icon(Icons.restaurant_menu_rounded,
                 color: AppColors.success),
-            title: Text(AppStrings.t(sheetContext, 'Diet plan', 'ডায়েট প্ল্যান')),
-            subtitle: Text(AppStrings.t(sheetContext, 'Daily, weekly or monthly menu',
+            title:
+                Text(AppStrings.t(sheetContext, 'Diet plan', 'ডায়েট প্ল্যান')),
+            subtitle: Text(AppStrings.t(
+                sheetContext,
+                'Daily, weekly or monthly menu',
                 'দৈনিক, সাপ্তাহিক বা মাসিক মেনু')),
             onTap: () =>
                 Navigator.of(sheetContext).pop(AppRoutes.trainerDietPlanEditor),
@@ -197,16 +220,20 @@ class _UserTile extends StatelessWidget {
   final bool manage;
   const _UserTile({required this.user, required this.manage});
 
-  Future<void> _report(BuildContext context, Future<String?> result, String ok) async {
+  Future<void> _report(
+      BuildContext context, Future<String?> result, String ok) async {
     final error = await result;
-    if (context.mounted) showMessage(context, error ?? ok, error: error != null);
+    if (context.mounted) {
+      showMessage(context, error ?? ok, error: error != null);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<AdminUsersCubit>();
     final palette = context.palette;
-    final initial = user.username.isEmpty ? '?' : user.username[0].toUpperCase();
+    final initial =
+        user.username.isEmpty ? '?' : user.username[0].toUpperCase();
     final details = [
       user.roleLabel.tr(context),
       if (user.email.isNotEmpty) user.email,
@@ -228,46 +255,103 @@ class _UserTile extends StatelessWidget {
       // Trainer's read-only list: tap a member to manage their workout or
       // diet plan.
       onTap: (!manage && isPlainMember)
-          ? () => _choosePlan(context, user.userId, user.username)
+          ? () => showMemberPlanPicker(context, user.userId, user.username)
           : null,
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         if (!manage && isPlainMember)
           Padding(
             padding: const EdgeInsets.only(right: 4),
-            child: Icon(Icons.fitness_center_rounded, size: 16, color: palette.textMuted),
+            child: Icon(Icons.fitness_center_rounded,
+                size: 16, color: palette.textMuted),
           ),
-        Flexible(child: StatusChip(
-          label: user.status[0] + user.status.substring(1).toLowerCase(),
-          tone: user.isActive ? ChipTone.success : ChipTone.danger,
+        Flexible(
+            child: StatusChip(
+          label: user.isPending
+              ? 'Pending'.tr(context)
+              : user.status[0] + user.status.substring(1).toLowerCase(),
+          tone: user.isActive
+              ? ChipTone.success
+              : user.isPending
+                  ? ChipTone.warning
+                  : ChipTone.danger,
         )),
+        if (manage && user.isPending)
+          IconButton(
+            tooltip: 'Approve'.tr(context),
+            icon: const Icon(Icons.check_circle_rounded,
+                color: AppColors.success),
+            onPressed: () => _report(
+                context,
+                cubit.approve(user.userId),
+                AppStrings.t(context, '${user.username} can sign in now.',
+                    '${user.username} এখন সাইন ইন করতে পারবেন।')),
+          ),
         if (manage)
           PopupMenuButton<String>(
             tooltip: 'Actions'.tr(context),
             onSelected: (a) async {
-              if (a == 'toggle') {
-                await _report(context,
-                    cubit.setStatus(user.userId, user.isActive ? 'INACTIVE' : 'ACTIVE'),
-                    user.isActive ? 'User deactivated.'.tr(context) : 'User activated.'.tr(context));
+              if (a == 'approve') {
+                await _report(
+                    context,
+                    cubit.approve(user.userId),
+                    AppStrings.t(context, '${user.username} can sign in now.',
+                        '${user.username} এখন সাইন ইন করতে পারবেন।'));
+              } else if (a == 'reject') {
+                final ok = await confirmAction(context,
+                    title: 'Reject sign-up?'.tr(context),
+                    message: AppStrings.t(
+                        context,
+                        '${user.username} will not be able to sign in. You can activate them later.',
+                        '${user.username} সাইন ইন করতে পারবেন না। পরে চাইলে সক্রিয় করতে পারবেন।'));
+                if (ok && context.mounted) {
+                  await _report(context, cubit.reject(user.userId),
+                      'Sign-up rejected.'.tr(context));
+                }
+              } else if (a == 'toggle') {
+                await _report(
+                    context,
+                    cubit.setStatus(
+                        user.userId, user.isActive ? 'INACTIVE' : 'ACTIVE'),
+                    user.isActive
+                        ? 'User deactivated.'.tr(context)
+                        : 'User activated.'.tr(context));
               } else if (a == 'delete') {
                 final ok = await confirmAction(context,
                     title: 'Delete user?'.tr(context),
-                    message: AppStrings.t(context, '${user.username} will no longer be able to sign in.', '${user.username} আর সাইন ইন করতে পারবেন না।'));
+                    message: AppStrings.t(
+                        context,
+                        '${user.username} will no longer be able to sign in.',
+                        '${user.username} আর সাইন ইন করতে পারবেন না।'));
                 if (ok && context.mounted) {
-                  await _report(context, cubit.delete(user.userId), 'User deleted.'.tr(context));
+                  await _report(context, cubit.delete(user.userId),
+                      'User deleted.'.tr(context));
                 }
               } else if (a.startsWith('role:')) {
-                await _report(context, cubit.setRole(user.userId, a.substring(5).toLowerCase()),
+                await _report(
+                    context,
+                    cubit.setRole(user.userId, a.substring(5).toLowerCase()),
                     'Role updated.'.tr(context));
               }
             },
             itemBuilder: (_) => [
-              PopupMenuItem(
-                value: 'toggle',
-                child: Text(user.isActive ? 'Deactivate'.tr(context) : 'Activate'.tr(context)),
-              ),
+              if (user.isPending) ...[
+                PopupMenuItem(
+                    value: 'approve', child: Text('Approve'.tr(context))),
+                PopupMenuItem(
+                    value: 'reject', child: Text('Reject'.tr(context))),
+              ] else
+                PopupMenuItem(
+                  value: 'toggle',
+                  child: Text(user.isActive
+                      ? 'Deactivate'.tr(context)
+                      : 'Activate'.tr(context)),
+                ),
               for (final r in ManagedUsersPage._roles)
                 if (r != user.roleLabel)
-                  PopupMenuItem(value: 'role:$r', child: Text(AppStrings.t(context, 'Make $r', '${r.tr(context)} বানান'))),
+                  PopupMenuItem(
+                      value: 'role:$r',
+                      child: Text(AppStrings.t(
+                          context, 'Make $r', '${r.tr(context)} বানান'))),
               PopupMenuItem(value: 'delete', child: Text('Delete'.tr(context))),
             ],
           ),

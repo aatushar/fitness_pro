@@ -16,6 +16,10 @@ class LabeledTextField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
 
+  /// For a field filled by a picker (e.g. a date): not typed into, opened by [onTap].
+  final bool readOnly;
+  final VoidCallback? onTap;
+
   const LabeledTextField({
     super.key,
     required this.label,
@@ -28,6 +32,8 @@ class LabeledTextField extends StatelessWidget {
     this.onChanged,
     this.textInputAction,
     this.onSubmitted,
+    this.readOnly = false,
+    this.onTap,
   });
 
   @override
@@ -58,6 +64,8 @@ class LabeledTextField extends StatelessWidget {
           onChanged: onChanged,
           textInputAction: textInputAction,
           onSubmitted: onSubmitted,
+          readOnly: readOnly,
+          onTap: onTap,
           style: TextStyle(fontSize: 14, color: palette.textPrimary),
           decoration: InputDecoration(
             hintText: hint,

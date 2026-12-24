@@ -2,7 +2,7 @@ import '../entities/address_entity.dart';
 
 /// The signed-in user's own account: profile edits, password, addresses.
 abstract class AccountRepository {
-  Future<void> updateProfile({required String email, String? phone});
+  Future<void> updateProfile({String? email, String? phone});
   Future<void> changePassword({
     required String currentPassword,
     required String newPassword,
